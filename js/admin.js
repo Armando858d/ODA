@@ -3,7 +3,26 @@
  const $=id=>document.getElementById(id),base='https://oda-pagos.oda-pagos-cloudflare.workers.dev';let token='',generation=0;
  const say=s=>{$('message').textContent=s};
  async function api(path,body){const r=await fetch(base+'/api/admin/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});let d;try{d=await r.json()}catch{throw Error('El servidor no respondió correctamente. Vuelve a intentar.')}if(!r.ok)throw Error(d.error||'No se pudo completar la operación.');return d;}
- window.odaAdmin={api,load:()=>load(),say};
+ async function downloadQuoteArchive(id) {
+  const session = generation;
+  const response = await fetch(base+'/api/admin/quote-archives/'+encodeURIComponent(id),{
+   headers:{Authorization:'Bearer '+token,Accept:'application/pdf'},
+   cache:'no-store',
+   signal:AbortSignal.timeout(20000)
+  });
+  if (!response.ok) {
+   const error = await response.json().catch(()=>null);
+   throw new Error(error?.error || 'No se pudo descargar el PDF.');
+  }
+  if (response.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/pdf') {
+   throw new Error('El servidor no entregó un PDF.');
+  }
+  const pdf = await response.blob();
+  if (session !== generation) return null;
+  if (!pdf.size) throw new Error('El archivo PDF está vacío.');
+  return pdf;
+ }
+ window.odaAdmin={api,load:()=>load(),say,downloadQuoteArchive};
  const manager=window.createContentManager(api,say,load);
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};
  const launch=el('section');launch.id='launchReadiness';launch.append(el('h2','Antes de abrir tu tienda'),el('p','Este diagnóstico revisa la configuración. Completa una compra controlada antes de anunciar ventas automáticas.'));const launchList=el('div');launch.append(launchList);$('panel').prepend(launch);

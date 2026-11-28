@@ -1,5 +1,6 @@
 import {saveImage,imageResponse} from './images.mjs';
 import {marketplaces,createRequest,requestAdmin} from './requests.mjs';
+import {listQuoteArchives,quoteArchiveResponse,runQuoteArchives} from './quote-archives.mjs';
 import {getShop} from './shop-settings.mjs';
 import {runOperations,publicFulfillment,recoverLateReservation} from './operations.mjs';
 import {getContent,pricedProducts,activePromotions} from './content.mjs';
@@ -211,7 +212,10 @@ function limit(request,path){
   if(item.hits>(['/api/checkout','/api/shipping/quotes','/api/requests'].includes(path)?15:120))fail(429,'Demasiadas solicitudes. Intenta en un minuto.');
 }
 export default {
-  async scheduled(event,env,ctx){ctx.waitUntil(runOperations({...env,SHIPPING_PROVIDER:'skydropx',ENVIA_TOKEN:undefined},{mp,apply:applyPayment,sign:hmac}));},
+  async scheduled(event,env,ctx){
+    ctx.waitUntil(runOperations({...env,SHIPPING_PROVIDER:'skydropx',ENVIA_TOKEN:undefined},{mp,apply:applyPayment,sign:hmac}));
+    ctx.waitUntil(runQuoteArchives(env,Math.floor(event.scheduledTime/1000)));
+  },
   async fetch(request,env,ctx){
     // Retired provider cannot be reactivated by stale dashboard variables.
     env={...env,SHIPPING_PROVIDER:"skydropx",ENVIA_TOKEN:undefined};
@@ -233,6 +237,12 @@ export default {
         if(path.startsWith('/api/admin/')){
           if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');
           await authenticate(request,env);
+          if (request.method === 'GET' && path === '/api/admin/quote-archives') {
+            return new Response(JSON.stringify(await listQuoteArchives(env,u.searchParams.get('before'))),{headers});
+          }
+          if (request.method === 'GET' && path.startsWith('/api/admin/quote-archives/')) {
+            return await quoteArchiveResponse(env,path.slice('/api/admin/quote-archives/'.length),headers);
+          }
           const body=request.method==='POST'?await readBody(request,path==='/api/admin/content'?2000000:path==='/api/admin/images'?200000:16000):null;
           const match=path.match(/^\/api\/admin\/orders\/(4RT-[a-f0-9]{32})\/(rate|label|payment)$/);
           if(path==='/api/admin/images'&&request.method==='POST')result=await saveImage(env,body?.data);
