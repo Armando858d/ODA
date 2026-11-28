@@ -7,20 +7,20 @@
   let surfaces = [];
   let previousInert = [];
 
-  if (inlineLoading) {
-    // Fetch the scripts while the catalog loads, then execute them in their original order.
-    const declared = new Set([...document.querySelectorAll('link[rel="preload"][as="script"]')].map(link => link.href));
-    for (const src of scripts) {
-      const href = new URL(src, document.baseURI).href;
-      if (declared.has(href)) continue;
-      const preload = document.createElement('link');
-      preload.rel = 'preload';
-      preload.as = 'script';
-      preload.href = href;
-      document.head.append(preload);
-      declared.add(href);
-    }
-  } else {
+  // Start downloads while waiting for the catalog, and execute in the specified order below.
+  const declared = new Set([...document.querySelectorAll('link[rel="preload"][as="script"]')].map(link => link.href));
+  for (const src of scripts) {
+    const href = new URL(src, document.baseURI).href;
+    if (declared.has(href)) continue;
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'script';
+    preload.href = href;
+    document.head.append(preload);
+    declared.add(href);
+  }
+
+  if (!inlineLoading) {
     loader = document.createElement('section');
     loader.className = 'studio-loading studio-loading--overlay';
     loader.setAttribute('role', 'status');

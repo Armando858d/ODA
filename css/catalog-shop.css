@@ -131,6 +131,9 @@ body:has(#catalogGrid) .shop-intro p, .catalog-placeholder p {
 @media (max-width: 660px) {
   body:has(#catalogGrid) main > .shop, .catalog-placeholder { padding-top: 12px; }
   body:has(#catalogGrid) .shop-intro, .catalog-placeholder .page-heading { margin-bottom: 12px; }
+  .shop-controls { position: relative; }
+  .shop-controls .catalog-options { position: static; }
+  .shop-controls .catalog-options-panel { max-width: 100%; }
   .shop-controls .favorite-caption { display: none; }
   .shop-controls .catalog-options summary { padding-inline: 9px; }
   .shop .catalog-categories .chip { padding-inline: 11px; }
