@@ -1,17 +1,38 @@
 (async () => {
-  const scripts = JSON.parse(document.currentScript.dataset.scripts);
+  const entry = document.currentScript;
+  const scripts = JSON.parse(entry.dataset.scripts);
   const main = document.querySelector('main');
-  const loader = document.createElement('section');
-  loader.className = 'studio-loading studio-loading--overlay';
-  loader.setAttribute('role', 'status');
-  loader.setAttribute('aria-live', 'polite');
-  loader.innerHTML = '<div class="studio-loading__logo"><img src="assets/images/artban-symbol.png" alt="" width="940" height="788" fetchpriority="high"></div><strong class="studio-loading__name">ARTBAN</strong><p>Preparando tu colección…</p><div class="studio-loading__track" aria-hidden="true"></div>';
-  document.body.append(loader);
-  document.body.classList.add('studio-is-loading');
-  const surfaces = [main, document.querySelector('header'), document.querySelector('footer')].filter(Boolean);
-  const previousInert = surfaces.map(el => el.inert);
-  surfaces.forEach(el => { el.inert = true; });
-  if (main) main.setAttribute('aria-busy', 'true');
+  const inlineLoading = entry.dataset.loading === 'inline';
+  let loader;
+  let surfaces = [];
+  let previousInert = [];
+
+  if (inlineLoading) {
+    // Fetch the scripts while the catalog loads, then execute them in their original order.
+    const declared = new Set([...document.querySelectorAll('link[rel="preload"][as="script"]')].map(link => link.href));
+    for (const src of scripts) {
+      const href = new URL(src, document.baseURI).href;
+      if (declared.has(href)) continue;
+      const preload = document.createElement('link');
+      preload.rel = 'preload';
+      preload.as = 'script';
+      preload.href = href;
+      document.head.append(preload);
+      declared.add(href);
+    }
+  } else {
+    loader = document.createElement('section');
+    loader.className = 'studio-loading studio-loading--overlay';
+    loader.setAttribute('role', 'status');
+    loader.setAttribute('aria-live', 'polite');
+    loader.innerHTML = '<div class="studio-loading__logo"><img src="assets/images/artban-symbol.png" alt="" width="940" height="788" fetchpriority="high"></div><strong class="studio-loading__name">ARTBAN</strong><p>Preparando tu colección…</p><div class="studio-loading__track" aria-hidden="true"></div>';
+    document.body.append(loader);
+    document.body.classList.add('studio-is-loading');
+    surfaces = [main, document.querySelector('header'), document.querySelector('footer')].filter(Boolean);
+    previousInert = surfaces.map(el => el.inert);
+    surfaces.forEach(el => { el.inert = true; });
+    if (main) main.setAttribute('aria-busy', 'true');
+  }
   window.ODA_CONTENT = { collections: [], promotions: [] };
   const optimizedImages = new Set(["bebe1.png", "sen1.png", "ven1.png", "mujer1.png", "conejo1.png", "cat-sit.png", "elena1.png", "angel1.png", "jan2.png", "hello1.png", "sofiplano1.png", "elefante1.png", "corazon1.png", "jan1.png", "snoppy.png", "camaraplano1.png"]);
   window.productImage = s => {
@@ -53,18 +74,21 @@
     }
   } catch {
     if (main) {
-      main.innerHTML = '<section class="studio-loading"><div class="studio-loading__logo"><img src="assets/images/artban-symbol.png" alt="Logo ARTBAN" width="940" height="788"></div><strong class="studio-loading__name">ARTBAN</strong><p>No pudimos cargar la colección. Intenta de nuevo.</p><button class="btn lime" id="reloadCollection">Volver a cargar ↻</button></section>';
+      const errorBrand = inlineLoading ? '' : '<div class="studio-loading__logo"><img src="assets/images/artban-symbol.png" alt="Logo ARTBAN" width="940" height="788"></div><strong class="studio-loading__name">ARTBAN</strong>';
+      main.innerHTML = `<section class="studio-loading">${errorBrand}<p role="alert">No pudimos cargar la colección. Intenta de nuevo.</p><button class="btn lime" id="reloadCollection">Volver a cargar ↻</button></section>`;
       document.getElementById('reloadCollection').onclick = () => location.reload();
     }
   } finally {
-    const heroImage = document.querySelector('.hero-slide.active img');
-    if (heroImage?.decode) await Promise.race([heroImage.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1200))]);
-    if (main) main.removeAttribute('aria-busy');
-    surfaces.forEach((el, i) => { el.inert = previousInert[i]; });
-    document.body.classList.remove('studio-is-loading');
-    loader.classList.add('studio-loading--done');
-    loader.addEventListener('transitionend', () => loader.remove(), { once: true });
-    setTimeout(() => loader.remove(), 600);
+    if (loader) {
+      const heroImage = document.querySelector('.hero-slide.active img');
+      if (heroImage?.decode) await Promise.race([heroImage.decode().catch(() => {}), new Promise(resolve => setTimeout(resolve, 1200))]);
+      if (main) main.removeAttribute('aria-busy');
+      surfaces.forEach((el, i) => { el.inert = previousInert[i]; });
+      document.body.classList.remove('studio-is-loading');
+      loader.classList.add('studio-loading--done');
+      loader.addEventListener('transitionend', () => loader.remove(), { once: true });
+      setTimeout(() => loader.remove(), 600);
+    }
     const names={index:'Figuras y lienzos con actitud',tienda:'Tienda',personalizados:'Crea tu figura',proyectos:'El estudio',envios:'Envíos',checkout:'Tu pedido',pago:'Estado de tu pago','crear-lienzo':'Crea tu lienzo','compra-segura':'Compra con claridad'};
     document.title = (names[(location.pathname.split('/').pop()||'index.html').replace('.html','')]||'Estudio')+' | ARTBAN';
   }

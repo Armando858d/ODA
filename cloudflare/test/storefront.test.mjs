@@ -22,7 +22,7 @@ test('storefront displays actual first and minimum variant prices, matching cart
  const elements=Object.fromEntries(['#productDialog','#variant','#detailAdd'].map(key=>[key,{}]));
  const context=vm.createContext({CATALOG:[product],localStorage:{getItem:()=>null},document:{querySelector:key=>elements[key]},productImage:()=>'',openDialog:()=>{}});
  vm.runInContext(source.slice(0,source.indexOf('const subtotal=')),context);
- vm.runInContext(source.split('\n').find(line=>line.startsWith('function showProduct(')),context);
+ vm.runInContext(source.slice(source.indexOf('function showProduct('),source.indexOf('function showCart(')),context);
  assert.equal(vm.runInContext('startingPrice(CATALOG[0])',context),320);
  assert.equal(vm.runInContext("unit({id:'hello',variant:0})",context),320);
  vm.runInContext("showProduct('hello')",context);
