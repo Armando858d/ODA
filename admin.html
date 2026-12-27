@@ -7,21 +7,31 @@
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#111113">
   <title>Administración | ARTBAN · ODA Studio</title>
-  <link rel="icon" href="assets/images/favicon.png">
+  <link rel="icon" href="assets/app/artban-192.png">
+  <link rel="manifest" href="admin.webmanifest">
+  <link rel="apple-touch-icon" href="assets/app/artban-180.png">
+  <meta name="apple-mobile-web-app-title" content="ARTBAN">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preload" href="assets/fonts/knewave.woff2" as="font" type="font/woff2" crossorigin>
   <script src="js/theme.js?v=261227b"></script>
-  <link rel="stylesheet" href="css/admin.css?v=261227b">
+  <link rel="stylesheet" href="css/admin.css?v=261227c">
   <script src="js/admin-content.js?v=261227b" defer></script>
   <script src="js/admin-inventario.js?v=261227b" defer></script>
-  <script src="js/admin.js?v=261227b" defer></script>
+  <script src="js/admin.js?v=261227c" defer></script>
   <script src="js/admin-payment-test.js?v=261227b" defer></script>
   <script src="js/admin-sections.js?v=261227b" defer></script>
+  <script src="js/admin-app.js?v=261227c" defer></script>
 </head>
 <body>
 <header class="mast">
   <div class="bar">
     <a class="brand" aria-label="ARTBAN, abrir tienda en otra pestaña" href="index.html" target="_blank" rel="noopener">ARTBAN</a>
     <span class="admin-label">ODA Studio</span>
-    <a class="to-shop" href="tienda.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+    <a class="to-shop" href="tienda.html" target="_blank" rel="noopener" aria-label="Ver tienda en otra pestaña"><span>Ver </span>tienda ↗</a>
+    <button id="appBell" type="button" aria-label="App y notificaciones" title="App y notificaciones" aria-haspopup="dialog" hidden>
+      <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M6 10a6 6 0 0 1 12 0c0 5 2.5 5.5 2.5 7.5h-17C3.5 15.5 6 15 6 10ZM12 2v2M10 20.5a2.5 2.5 0 0 0 4 0"/></svg>
+    </button>
     <button type="button" data-theme-switch aria-label="Cambiar tema"></button>
     <button id="logout" class="minor" hidden>Salir</button>
   </div>
@@ -45,6 +55,10 @@
       </div>
       <button type="submit">Entrar al panel <span>→</span></button>
       <p class="hint">La sesión termina al salir o recargar esta pestaña.</p>
+      <button type="button" class="minor" id="showInstall" aria-haspopup="dialog">
+        <img src="assets/app/artban-192.png" alt="" width="34" height="34">Instalar app del panel
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg>
+      </button>
     </div>
   </form>
   <div id="panel" hidden>
@@ -95,11 +109,33 @@
       <section data-panel="origin"><h2>Origen de los paquetes</h2><p>Dirección privada del remitente para las guías. Las entregas locales se coordinan por WhatsApp.</p><form id="origin" class="grid">
 <label>Nombre del remitente<input name="name" required maxlength="100"></label><label>Correo<input name="email" type="email" required></label><label>Teléfono<input name="phone" type="tel" required></label><label>Calle<input name="street" required></label><label>Número exterior/interior<input name="number" required maxlength="20"></label><label>Colonia<input name="district" required></label><label>Ciudad<input name="city" value="Aguascalientes" required></label><label>Código de estado (ej. AG)<input name="state" value="AG" required maxlength="3"></label><label>Código postal<input name="postalCode" value="20263" pattern="[0-9]{5}" required></label><label>Referencia<input name="reference" maxlength="150"></label><button>Guardar origen privado</button></form></section>
       <section data-panel="channels"><h2>Canales de venta</h2><p>Pega el enlace oficial de cada plataforma. Deja un campo vacío para quitar el enlace de venta.</p><form id="marketplaceForm" class="grid"><label>Mercado Libre<input name="mercadolibre" type="url" placeholder="https://..."></label><label>Amazon<input name="amazon" type="url" placeholder="https://..."></label><label>TikTok<input name="tiktok" type="url" placeholder="https://www.tiktok.com/@artb4nn"></label><button>Guardar enlaces</button></form></section>
+      <section data-panel="settings"><h2>Panel en tu celular</h2><p>Recibe un aviso por cada pedido nuevo o solicitud de cotización de la tienda.</p><button id="manageApp" aria-haspopup="dialog">App y notificaciones</button></section>
       <section data-panel="settings"><h2>Conexiones</h2><p id="connections"></p><button id="verify">Comprobar Mercado Pago</button><p>Estas comprobaciones no generan cargos ni compran guías.</p></section>
       <section data-panel="settings"><h2>Mantenimiento</h2><a href="actualizar-cloudflare.html" target="_blank" rel="noopener">Actualizar servidor ↗</a></section>
     </div>
   </div>
 </main>
+<dialog id="appDialog" aria-labelledby="appTitle">
+  <div class="row-title">
+    <img src="assets/app/artban-192.png" alt="" width="54" height="54">
+    <button type="button" id="appClose" class="minor" aria-label="Cerrar">×</button>
+  </div>
+  <h2 id="appTitle">Panel en tu celular</h2>
+  <div id="installBox">
+    <p id="installHelp"></p>
+    <button id="installApp" hidden>Instalar ARTBAN</button>
+  </div>
+  <p id="afterInstall">Después de instalar, abre ARTBAN, inicia sesión y toca la campana para activar los avisos.</p>
+  <div id="pushBox" hidden>
+    <h3>Avisos en este dispositivo</h3>
+    <p>Recibe pedidos y solicitudes de cotización incluso con el panel cerrado. Los avisos siguen activos al salir y ocultan los datos de tus clientes.</p>
+    <p role="status" aria-live="polite" id="pushStatus"></p>
+    <button id="pushEnable" hidden>Activar avisos</button>
+    <button id="pushTest" hidden>Enviar aviso de prueba</button>
+    <button class="minor" id="pushDisable" hidden>Desactivar avisos</button>
+    <button class="minor" id="pushRetry" hidden>Volver a intentar</button>
+  </div>
+</dialog>
 <noscript>Activa JavaScript para acceder al panel.</noscript>
 </body>
 </html>

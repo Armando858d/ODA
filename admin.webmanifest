@@ -1,0 +1,22 @@
+{
+  "id": "./admin.html",
+  "name": "ARTBAN · Panel del estudio",
+  "short_name": "ARTBAN",
+  "description": "Productos, pedidos y cotizaciones del estudio ARTBAN.",
+  "lang": "es-MX",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "theme_color": "#111114",
+  "background_color": "#111114",
+  "icons": [
+    {"src":"assets/app/artban-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"assets/app/artban-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"assets/app/artban-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ],
+  "shortcuts": [
+    {"name":"Ver pedidos","url":"./admin.html#sales"},
+    {"name":"Ver cotizaciones","url":"./admin.html#requests"},
+    {"name":"Productos","url":"./admin.html#catalog"}
+  ]
+}

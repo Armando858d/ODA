@@ -4,6 +4,18 @@
 
 # ODA · Cloudflare Workers + D1
 
+## Avisos del panel ARTBAN
+
+Abre [el panel](https://armando858d.github.io/ODA/admin.html) en el celular. Toca **Instalar app del panel** o usa **Compartir → Agregar a pantalla de inicio** en Safari. Abre el ícono de ARTBAN, inicia sesión y toca la campana. Elige **Activar avisos**, acepta el permiso y toca **Enviar aviso de prueba**.
+
+Cada equipo tiene su propia suscripción. Usa la campana para desactivarla antes de dejar de usar un dispositivo compartido. Cerrar sesión borra la clave del panel en memoria y conserva las notificaciones. Los avisos omiten los datos de los clientes. Para ver los detalles hay que entrar al panel.
+
+El servicio `oda-avisos` comprueba cada minuto las nuevas solicitudes registradas en la tienda y los pedidos con enlace de pago de producción. Un pedido nuevo puede tener el pago pendiente. Las consultas directas de WhatsApp quedan fuera de este registro.
+
+El servicio tiene su propia configuración en `wrangler.push.jsonc`. Verifica la sesión con el enlace interno a `oda-pagos`. Usa la base de la tienda y guarda las suscripciones en tablas separadas. Aplica `push-schema.sql` una sola vez por base. La variable secreta `VAPID_KEYS` de Cloudflare contiene las claves de Web Push. Consérvala en las actualizaciones para mantener activas las suscripciones.
+
+Desde esta carpeta, ejecuta `pnpm install --frozen-lockfile`, `pnpm test` y, para publicar solo los avisos, `pnpm exec wrangler deploy --config wrangler.push.jsonc`. En el [estado del servicio](https://oda-avisos.oda-pagos-cloudflare.workers.dev/health), `scheduler` indica si se completó un ciclo en los últimos cuatro minutos.
+
 Backend de Checkout Pro adaptado al plan gratuito de Workers/D1, sujeto a las cuotas de Cloudflare. La tienda continúa en GitHub Pages. No requiere Render ni un disco contratado.
 
 ## Despliegue realizado

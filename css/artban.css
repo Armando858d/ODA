@@ -1,4 +1,6 @@
 /* ARTBAN · ODA Studio */
+@font-face{font-family:Knewave;src:url(../assets/fonts/knewave.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(../assets/fonts/barlow-condensed.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Anton;src:url(../assets/fonts/anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"DM Sans";src:url(../assets/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{
@@ -55,7 +57,7 @@ button:disabled{opacity:.45;cursor:default}
 header{min-height:var(--nav);position:sticky;top:0;background:var(--paper);z-index:20;box-shadow:0 1px 0 #17161914}
 .nav{display:flex;align-items:center;justify-content:space-between;min-height:var(--nav);gap:24px}
 .wordmark{display:inline-flex;flex-direction:column;align-items:center;width:132px;color:inherit;line-height:1}
-.wordmark b{font:400 36px/1 var(--display);letter-spacing:.015em;transform:skew(-13deg) scaleX(1.18);-webkit-text-stroke:.55px}
+.wordmark b{font:400 34px/1 Knewave,var(--display);letter-spacing:-.022em;transform:rotate(-4deg)}
 .wordmark small{font:850 9px/1 "DM Sans",sans-serif;letter-spacing:.43em;margin:6px -4px 0 0}
 .nav-links,.nav-actions,.icon-button,#cartButton{display:flex;align-items:center}
 .nav-links{font-size:15px;font-weight:660;gap:clamp(20px,2.35vw,44px);margin-left:4vw}
@@ -74,7 +76,11 @@ header{min-height:var(--nav);position:sticky;top:0;background:var(--paper);z-ind
 .hero-inner{display:flex;align-items:center;position:relative;min-height:clamp(490px,40vw,650px)}
 .hero-copy{position:relative;z-index:1;width:48%;padding:clamp(42px,4.2vw,78px) 0}
 .hero h1{font-size:clamp(72px,7.8vw,126px);line-height:1.01;letter-spacing:-.025em;color:#121113;white-space:nowrap}
-.hero h1 span{position:relative}
+.studio-tag{display:inline-flex;align-items:center;gap:9px;margin-bottom:17px;letter-spacing:.1em;text-transform:uppercase;font:800 clamp(15px,1.15vw,19px)/1.15 Barlow,sans-serif}
+.studio-tag:before{content:"";height:.68em;width:.68em;transform:rotate(12deg);background:currentColor;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,38% 64%,0 50%,38% 36%)}
+[data-theme=dark] .studio-tag{color:var(--neon)}
+.hero h1 span{position:relative;display:inline-block;font:400 .8em/1.12 Knewave,var(--display);letter-spacing:-.015em;transform:rotate(-4deg) translateY(-.03em)}
+.hero h1 span .stroke{bottom:-.17em;height:.24em;left:-3%;width:106%}
 .stroke{position:absolute;width:109%;height:14%;left:-4%;bottom:3%;transform:rotate(-2deg);z-index:-1}
 .hero-copy p{font-size:clamp(17px,1.35vw,21px);line-height:1.45;max-width:22em;text-wrap:balance;letter-spacing:-.014em;font-weight:500;margin:32px 0 28px}
 .hero-actions .btn{min-height:55px;padding-inline:26px;font-size:16px}
@@ -129,6 +135,9 @@ header{min-height:var(--nav);position:sticky;top:0;background:var(--paper);z-ind
 
 /* Tienda */
 .page-heading{padding-bottom:32px}
+.paint-title{display:inline-block;font:400 .88em/1.08 Knewave,var(--display);letter-spacing:-.02em;transform:rotate(-3deg);color:#6941a4}
+.shop-intro .paint-title{font-size:1.08em}
+[data-theme=dark] .paint-title{color:var(--lilac)}
 .page-heading p,.loading p{font-size:18px;color:var(--muted);max-width:38em;margin-top:15px}
 .breadcrumb{font-size:14px;margin-bottom:28px;color:var(--muted)}
 .breadcrumb a,.support-link{font-weight:700}
@@ -329,12 +338,13 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
 @media(max-width:740px){
   :root{--nav:64px;--frame:90%}
   .wordmark{width:105px}
-  .wordmark b{font-size:29px}
+  .wordmark b{font-size:27px}
   .wordmark small{font-size:8px;letter-spacing:.34em;margin-top:4px}
   .topline{font-size:11px;gap:9px;letter-spacing:0;min-height:30px}
   .topline .icon{width:16px;height:16px}
   .hero-inner{display:flex;flex-direction:column;min-height:0}
-  .hero-copy{width:100%;padding:34px 0 0;text-align:center}
+  .hero-copy{width:100%;padding:25px 0 0;text-align:center}
+  .studio-tag{margin-bottom:13px}
   .hero h1{font-size:clamp(58px,14.3vw,83px)}
   .hero-copy p{font-size:16px;margin:24px auto 20px;max-width:23em;text-wrap:balance}
   .hero-actions{justify-content:center}
@@ -420,7 +430,7 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
   .topline{font-size:10px;gap:6px}
   .topline .icon{display:none}
   .wordmark{width:87px}
-  .wordmark b{font-size:24px}
+  .wordmark b{font-size:22px}
   .wordmark small{font-size:7px}
   .icon-button{width:36px}
   #cartButton{margin-inline:2px}
@@ -492,3 +502,10 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
   #cartButton #cartCount{position:absolute;top:8px;right:45px;min-width:15px;height:15px;font-size:10px}
   .nav-actions #cartButton .icon{display:block;width:22px;height:22px;color:var(--ink)}
 }
+
+.nav-links a:not(.mobile-contact),.eyebrow,.category{font-family:Barlow,"DM Sans",sans-serif;font-weight:800;text-transform:uppercase}
+.nav-links a:not(.mobile-contact){font-size:18px;letter-spacing:.022em}
+.eyebrow{font-size:16px}
+.category{font-size:14px;letter-spacing:.075em}
+@media(max-width:1060px){.nav-links a:not(.mobile-contact){font-size:16px}}
+@media(max-width:900px){.nav-links a:not(.mobile-contact){font-size:22px}}

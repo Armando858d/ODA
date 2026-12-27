@@ -16,7 +16,7 @@
    $('showKey').setAttribute('aria-pressed',String(show));
  };
 
- async function api(path,body){const session=generation;if(!token)throw Error('Vuelve a iniciar sesión.');const r=await fetch(base+'/api/admin/'+path,{method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});let d;try{d=await r.json()}catch{throw Error('El servidor no respondió correctamente. Vuelve a intentar.')}if(session!==generation)throw Error('La sesión cambió.');if(!r.ok)throw Error(d.error||'No se pudo completar la operación.');return d;}
+ async function callAdmin(url,body){const session=generation;if(!token)throw Error('Vuelve a iniciar sesión.');const r=await fetch(url,{redirect:'error',method:body===undefined?'GET':'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',signal:AbortSignal.timeout(20000)});let d;try{d=await r.json()}catch{throw Error('El servidor no respondió correctamente. Vuelve a intentar.')}if(session!==generation)throw Error('La sesión cambió.');if(!r.ok)throw Error(d.error||'No se pudo completar la operación.');return d;}
  async function downloadQuoteArchive(id) {
   const session = generation;
   const response = await fetch(base+'/api/admin/quote-archives/'+encodeURIComponent(id),{
@@ -36,7 +36,12 @@
   if (!pdf.size) throw new Error('El archivo PDF está vacío.');
   return pdf;
  }
- window.odaAdmin={api,load:()=>load(),say,downloadQuoteArchive};
+ function api(path,body){return callAdmin(base+'/api/admin/'+path,body)}
+ function push(action,body){
+  if(!['status','test','subscribe','remove'].includes(action)) throw Error('Acción no disponible.');
+  return callAdmin('https://oda-avisos.oda-pagos-cloudflare.workers.dev/push/'+action,body);
+ }
+ window.odaAdmin={api,push,load:()=>load(),say,downloadQuoteArchive};
  const manager=window.createContentManager(api,say,()=>load(false));
  window.odaAdmin.manager=manager;
  const el=(tag,text)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n};

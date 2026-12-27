@@ -1,4 +1,6 @@
 /* ARTBAN / ODA Studio · administración */
+@font-face{font-family:Knewave;src:url(../assets/fonts/knewave.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Barlow;src:url(../assets/fonts/barlow-condensed.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Anton;src:url(../assets/fonts/anton.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"DM Sans";src:url(../assets/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
 :root{
@@ -44,7 +46,7 @@ a{color:var(--purple);font-weight:700;text-decoration:none}
 .wide,.grid label:has(textarea),.editor-grid label:has(textarea),.editor-grid label:has(input[type=file]){grid-column:1/-1}
 .mast{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
 .bar{width:var(--frame);height:var(--bar);margin:auto;display:flex;align-items:center;gap:20px}
-.brand{font:400 32px/1 Anton,Impact,sans-serif;letter-spacing:.01em;color:var(--ink);transform:skew(-14deg) scaleX(1.15);margin-inline:9px 6px;-webkit-text-stroke:.6px}
+.brand{font:400 30px/1 Knewave,Anton,sans-serif;letter-spacing:-.04em;color:var(--ink);transform:rotate(-4deg);white-space:nowrap}
 .admin-label,.kicker,.studio-poster small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .admin-label{color:var(--muted);padding-left:22px;border-left:1px solid var(--edge)}
 .to-shop{margin-left:auto;color:var(--ink);font-size:14px}
@@ -56,7 +58,7 @@ main{width:var(--frame);margin:auto}
 #login{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;margin:clamp(52px,9vh,130px) auto;max-width:1050px;background:var(--surface);border:1px solid var(--line);border-radius:26px;overflow:hidden}
 .studio-poster{display:flex;flex-direction:column;justify-content:space-between;background:#0c0b0e;position:relative;overflow:hidden;padding-block:32px}
 .studio-poster img{width:100%;height:auto;mask-image:linear-gradient(transparent,#000 4%,#000 88%,transparent)}
-.poster-brand{font:400 clamp(34px,4vw,58px)/1.15 Anton,Impact,sans-serif;transform:skew(-10deg);color:#d4b3ff;align-self:center}
+.poster-brand{font:400 clamp(32px,3.4vw,50px)/1.15 Knewave,Anton,sans-serif;transform:rotate(-4deg);color:#d4b3ff;align-self:center}
 .studio-poster small{text-align:center;color:#e1ff57}
 .login-copy{align-self:center;padding:clamp(30px,4vw,68px)}
 .login-copy h1{margin-top:18px;font-size:clamp(40px,4vw,65px)}
@@ -258,5 +260,34 @@ body:has(dialog[open]){overflow:hidden}
  .admin-nav button{font-size:9.5px}
  .stock-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .quick button{font-size:12px}
+}
+.heading h1,.login-copy h1,#appTitle{font-family:Barlow,Anton,sans-serif;font-weight:800;letter-spacing:-.025em}
+.login-copy h1,.heading h1{transform:skew(-6deg);transform-origin:left bottom}
+#showInstall,#appBell{display:flex;align-items:center;justify-content:center;gap:12px}
+#showInstall{width:100%;padding:8px 14px;border-radius:15px;margin-top:20px}
+#showInstall img,#appDialog img{border-radius:22%}
+#showInstall svg{margin-left:auto}
+#appBell{flex:none;background:var(--soft);color:var(--purple);width:44px;padding:0;position:relative}
+#appBell[data-active=true]:after{content:"";width:10px;height:10px;background:var(--good);border:2px solid var(--bg);position:absolute;border-radius:50%;top:1px;right:0}
+#appDialog{color:var(--ink);background:var(--surface);padding:clamp(20px,4vw,30px);width:min(430px,94vw);max-width:100%;max-height:90dvh;border:1px solid var(--line);border-radius:24px;overscroll-behavior:contain}
+#appDialog::backdrop{background:#070609a8;backdrop-filter:blur(4px)}
+#appDialog button{width:100%;min-height:48px}
+#appDialog #appClose{padding:0;font-size:26px;width:44px;min-height:44px}
+#appTitle{font-size:clamp(28px,7vw,36px);text-transform:uppercase;margin-top:16px}
+#pushBox,#afterInstall{border-top:1px solid var(--line);padding-top:18px;margin:18px 0 0}
+#installBox[hidden]~#pushBox{border:0;margin-top:0}
+#pushBox button{margin-top:10px}
+#pushStatus{color:var(--purple);background:var(--soft);padding:12px 14px;border-radius:12px;font-weight:650;margin:12px 0 4px}
+.to-shop{white-space:nowrap}
+@media(max-width:420px){
+  .bar:has(#appBell:not([hidden])) .to-shop span{display:none}
+  .to-shop{text-transform:capitalize}
+  .brand{font-size:23px}
+  #logout{padding-inline:10px}
+}
+@media(max-width:359px){
+  .bar:has(#appBell:not([hidden])) .to-shop{display:none}
+  #appBell{margin-left:auto}
+  .login-copy h1{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
