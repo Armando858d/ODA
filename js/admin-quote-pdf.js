@@ -128,11 +128,13 @@
     text(cash(hasIVA?data.base_cents:data.quote_cents),558,380,11,bold,black,true);
     line(42,311,570,311);
     star(53,279,10,violet);text('HECHO A MANO',74,275,11,bold);
-    text('Entrega a coordinar con el estudio.',42,250,11,regular,mute);
-    text('Importes en pesos mexicanos.',42,234,11,regular,mute);
+    text(hasIVA?'Ya incluye IVA. Facturamos.':'Facturamos. Importes en pesos mexicanos.',42,250,11,bold,black);
+    text('El envío se cotiza aparte según tu destino.',42,232,11,regular,mute);
+    text('Revisar opciones por WhatsApp',42,215,11,bold,violet);
+    line(42,213,211,213,violet,0.8);
     if(hasIVA){
       text('Subtotal',331,281,12,regular,mute);text(cash(data.base_cents),559,281,13,bold,black,true);
-      text('IVA (16 %)',331,257,12,regular,mute);text(cash(data.iva_cents),559,257,13,bold,black,true);
+      text('IVA',331,257,12,regular,mute);text(cash(data.iva_cents),559,257,13,bold,black,true);
     }else text('Importe acordado sin desglose previo',331,264,11,regular,mute);
     box(318,196,252,44,lilac);
     text('TOTAL MXN',331,214,11,bold);text(cash(data.quote_cents),558,211,18,bold,black,true);
@@ -154,6 +156,7 @@
       text(message(data.state),60,124,20,bold,lime);
       text('Consulta al estudio para conocer los siguientes pasos de tu pedido.',60,97,11,regular,white);
     }
+    link(42,208,182,18,'https://wa.me/524492795557?text='+encodeURIComponent('Hola, ARTBAN. Quiero revisar el envío de mi cotización #'+number+'.'));
     text('ARTBAN    /    ODA STUDIO',42,31,9,bold);
     text('WhatsApp  +52 449 279 5557',306,31,10,bold);
     link(303,22,148,24,'https://wa.me/524492795557');

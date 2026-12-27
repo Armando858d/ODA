@@ -14,7 +14,7 @@
   <link rel="preload" href="assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
   <script src="js/theme.js?v=261227e"></script>
-  <link rel="stylesheet" href="css/artban.css?v=261227e">
+  <link rel="stylesheet" href="css/artban.css?v=261228a">
   <meta property="og:locale" content="es_MX">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Figuras 3D y lienzos personalizados | ARTBAN · ODA Studio">
@@ -23,9 +23,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ARTBAN","alternateName":"ODA Studio","url":"https://armando858d.github.io/ODA/","image":"https://armando858d.github.io/ODA/assets/optimized/compartir.jpg","sameAs":["https://www.instagram.com/artb4nn/","https://www.tiktok.com/@artb4nn"],"areaServed":"MX"}</script>
   <script defer src="js/config.js"></script>
-  <script defer src="js/nav.js?v=261227b"></script>
+  <script defer src="js/nav.js?v=261228a"></script>
   <script defer src="js/catalog.js"></script>
-  <script defer src="js/catalog-loader.js?v=261227" data-scripts='["js/store.js?v=261227e","js/promociones.js?v=261227","js/social.js?v=261227","js/channels.js?v=261227"]'></script>
+  <script defer src="js/catalog-loader.js?v=261227" data-scripts='["js/store.js?v=261228a","js/gallery.js?v=261228a","js/promociones.js?v=261227","js/social.js?v=261227","js/channels.js?v=261227"]'></script>
 </head>
 <body>
   <a class="skip" href="#main">Saltar al contenido</a>
@@ -51,6 +51,22 @@
             srcset="assets/optimized/barrio-720.webp 720w, assets/optimized/barrio-1200.webp 1200w, assets/optimized/barrio-1536.webp 1536w"
             sizes="(max-width:740px) 100vw, (min-width:1600px) 800px, 52vw"
             alt="Cinco figuras de memes de ARTBAN en gradas, con los lienzos Gato chef y Perro de tiendita" fetchpriority="high">
+          <svg class="canvas-wall" aria-hidden="true" viewBox="0 0 1536 1024">
+            <defs>
+              <!-- The paintings sit behind the sombrero and the strawberry leaves. -->
+              <clipPath id="canvas-left">
+                <path d="M182 50 521 15Q533 14 534 26L591 380Q574 363 488 373C477 365 458 329 425 330Q389 330 375 396L221 415Q212 416 212 406L174 62Q173 51 182 50Z"/>
+              </clipPath>
+              <clipPath id="canvas-right">
+                <path d="M1005 20 1371 57Q1384 58 1380 71L1326 410Q1325 421 1315 419L1205 407Q1183 381 1129 374C1120 336 1064 333 1029 349Q1011 355 1009 376Q987 378 974 389L942 386Q934 384 936 374L991 30Q993 19 1005 20Z"/>
+              </clipPath>
+              <linearGradient id="canvas-glaze" x2="0.8" y2="1">
+                <stop stop-color="#fff" stop-opacity=".19"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#170523" stop-opacity=".24"/>
+              </linearGradient>
+            </defs>
+            <g clip-path="url(#canvas-left)"><g data-wall="left" transform="matrix(.92 -.09 .13 .94 169 49)"></g></g>
+            <g clip-path="url(#canvas-right)"><g data-wall="right" transform="matrix(1 .10 -.15 .94 990 16)"></g></g>
+          </svg>
           <div class="showcase-links" role="group" aria-label="Explora las piezas de la portada">
             <a href="tienda.html?producto=can-5d77713e-0677-4eb1-874a-83ce9098525d" data-piece="can-5d77713e-0677-4eb1-874a-83ce9098525d" aria-label="Ver Gato chef" style="left:11%;top:5%;width:25%;height:29%"><span>Gato chef ↗</span></a>
             <a href="tienda.html?producto=gato-005" data-piece="gato-005" aria-label="Ver Gato banana" style="left:41%;top:4%;width:18%;height:53%"><span>Gato banana ↗</span></a>
@@ -60,6 +76,11 @@
             <a href="tienda.html?producto=pro-e97f362c-d34b-4bb7-95fd-b615f6ee4659" data-piece="pro-e97f362c-d34b-4bb7-95fd-b615f6ee4659" aria-label="Ver Gato ejecutivo" style="left:37%;top:63%;width:15%;height:30%"><span>Gato ejecutivo ↗</span></a>
             <a href="tienda.html?producto=pro-ab55fd67-5d63-43d8-a822-275f94812c0a" data-piece="pro-ab55fd67-5d63-43d8-a822-275f94812c0a" aria-label="Ver Chihuahua" style="left:54%;top:63%;width:15%;height:30%"><span>Chihuahua ↗</span></a>
           </div>
+          <button type="button" id="changeArt" hidden>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8 8 0 0 0-14-4L3 9m1 5a8 8 0 0 0 14 4l3-3M3 3v6h6m12 12v-6h-6"/></svg>
+            Cambiar cuadros <span id="artCount" aria-hidden="true"></span>
+          </button>
+          <span id="artNames" role="status" class="visually-hidden"></span>
           <svg class="doodles" viewBox="0 0 900 600" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M95 70 63 41m59 4L111 9m47 24 11-24" stroke="#fffdf8" stroke-width="8"/>
             <path d="M350 16q-3 34-35 40 32-1 30 38 6-37 36-40-33-2-31-38Z" stroke="#171516" stroke-width="5"/>
@@ -76,6 +97,13 @@
         </div>
       </div>
     </section>
+    <nav class="shop-perks" aria-label="Información de compra">
+      <div class="frame">
+        <a href="compra-segura.html#facturacion">Ya incluye IVA <span>✦</span> Facturamos ↗</a>
+        <a href="envios.html">Envío aparte según tu destino ↗</a>
+        <a href="#eventos">Precios para eventos grandes ↘</a>
+      </div>
+    </nav>
     <section class="wrap picks" aria-labelledby="picked">
       <div class="section-head">
         <h2 id="picked"><svg class="burst" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 0v40M0 20h40M6 6l28 28M6 34 34 6" stroke="currentColor" stroke-width="7"/></svg>Piezas destacadas</h2>
@@ -99,7 +127,8 @@
     <section class="wrap assurance">
       <h2>Antes de pedir</h2>
       <details><summary>¿Cómo solicito una pieza personalizada?</summary><p>Elige <a href="personalizados.html">figura 3D</a> o <a href="crear-lienzo.html">lienzo</a>. Indica las medidas, la cantidad y los detalles de tu idea. Recibirás una referencia para darle seguimiento al proyecto con el estudio.</p></details>
-      <details><summary>¿Hacen envíos a mi ciudad?</summary><p>Enviamos por paquetería dentro de México según la cobertura de tu código postal. En Aguascalientes puedes <a href="envios.html">coordinar una entrega local</a>.</p></details>
+      <details><summary>¿Puedo pedir factura?</summary><p>Sí, facturamos. El precio ya incluye IVA. Envíanos tu referencia de pedido por <a href="https://wa.me/524492795557?text=Hola%20ARTBAN%2C%20quiero%20solicitar%20mi%20factura." target="_blank" rel="noopener">WhatsApp</a> y te ayudamos con tu factura.</p></details>
+      <details><summary>¿Hacen envíos a mi ciudad?</summary><p>Enviamos a todo México según la cobertura de tu código postal. El envío se suma aparte al finalizar la compra. Ingresa tu dirección para ver las tarifas antes de pagar. En Aguascalientes puedes <a href="envios.html">coordinar una entrega local</a>.</p></details>
       <details><summary>¿Dónde puedo pagar?</summary><p>Revisa el total de tu pedido y las opciones de entrega en el carrito. El pago en línea se realiza en Mercado Pago. <a href="compra-segura.html#pagos">Ver detalles de compra</a>.</p></details>
     </section>
 

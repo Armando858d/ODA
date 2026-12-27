@@ -52,6 +52,8 @@ document.getElementById('footer').innerHTML = `
       </div>
       <div><h3>Atención</h3>
         <a href="envios.html">Envíos y entregas</a>
+        <a href="compra-segura.html#facturacion">Facturación</a>
+        <a href="index.html#eventos">Eventos y mayoreo</a>
         <a href="envios.html#preguntas">Preguntas frecuentes</a>
         <a href="compra-segura.html">Pagos y condiciones</a>
         <a href="compra-segura.html#privacidad">Privacidad</a>
@@ -59,5 +61,5 @@ document.getElementById('footer').innerHTML = `
       </div>
       <div id="networks"><h3>Síguenos</h3><div data-channels></div></div>
     </div>
-    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ARTBAN · ODA Studio</span><span>Precios en pesos mexicanos (MXN)</span></div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ARTBAN · ODA Studio</span><span>Precios en MXN con IVA incluido</span></div>
   </div>`;

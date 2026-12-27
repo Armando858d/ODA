@@ -6,7 +6,7 @@
   const total=base=>base+Math.round(base*16/100);
   function breakdown(base,gross){
     const box=el('div',undefined,'tax-lines');
-    for(const [key,value] of [['Base',base],['IVA (16 %)',gross-base],['Total MXN',gross]]){
+    for(const [key,value] of [['Base',base],['IVA',gross-base],['Total MXN',gross]]){
       const line=el('div');line.append(el('span',key),el('strong',cash(value)));box.append(line);
     }
     return box;
@@ -42,7 +42,7 @@
       const url=new URL(value);
       if(!['www.mercadopago.com.mx','sandbox.mercadopago.com.mx'].includes(url.host)||url.protocol!=='https:'||url.username||url.password)throw Error('Enlace no válido.');
       const date=new Date(expires*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short'});
-      const text='Hola, '+client.name+'. Tu pedido de ARTBAN #'+ref+' está listo para pagar.\n'+job.quantity+' × '+job.title+'\nTotal '+cash(x.total_cents)+' MXN.\nPaga en Mercado Pago antes del '+date+'\n'+url.href;
+      const text='Hola, '+client.name+'. Tu pedido de ARTBAN #'+ref+' está listo para pagar.\n'+job.quantity+' × '+job.title+'\nTotal '+cash(x.total_cents)+' MXN.'+(job.base_cents==null?'':' Ya incluye IVA.')+'\nFacturamos. Confirma el envío por separado antes de pagar.\nPaga en Mercado Pago antes del '+date+'\n'+url.href;
       payment.replaceChildren(el('small','Enlace vigente hasta el '+date),chat(client.phone,text,'Compartir pago por WhatsApp ↗'),copy(url.href,'Copiar enlace de pago'));
     }
     if(x.custom_link&&client.link_expires>Date.now()/1000)showLink(x.custom_link,client.link_expires);
@@ -100,14 +100,14 @@
       preview.replaceChildren();
       if(legacy)preview.append(el('p','Cotización anterior · '+cash(gross)+' MXN. Deja la base vacía para respetar el total acordado.'));
       else if(base>0)preview.append(breakdown(base,gross));
-      else preview.append(el('small','Captura el importe de todas las piezas. Se sumará 16 % de IVA.'));
+      else preview.append(el('small','Captura el importe de todas las piezas. El total se calcula con IVA.'));
       save.textContent=base>0?'Guardar cotización':'Guardar seguimiento';
       const ref=r.id.slice(-6).toUpperCase();
       const intro='Hola, '+r.name+'. Soy de ARTBAN. ';
       const description=r.quantity+' × '+r.piece+' ('+r.size+')';
       const text=gross>0?intro+'Te comparto tu cotización #'+ref+'.\n'+description+'\n'+
-        (legacy?'':'Base '+cash(base)+' · IVA (16 %) '+cash(gross-base)+'\n')+
-        'Total '+cash(gross)+' MXN.\n¿Te gustaría confirmar el pedido y acordar la entrega?':
+        (legacy?'':'Base '+cash(base)+' · IVA '+cash(gross-base)+'\n')+
+        'Total '+cash(gross)+' MXN.'+(legacy?'':' Ya incluye IVA.')+'\nFacturamos. El envío se cotiza aparte según tu destino. ¿Revisamos las opciones de entrega?':
         intro+'Recibí tu solicitud para '+description+'. ¿Podemos revisar los detalles de tu pieza?';
       reply.replaceChildren(el('strong','Mensaje para el cliente'),el('p',text));
       if(changed)reply.append(el('small','Guarda los cambios para compartir la respuesta.'));

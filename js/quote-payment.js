@@ -33,15 +33,16 @@
       $('folio').textContent='Cotización #'+data.reference;
       $('askStudio').href=window.STORE_CONFIG.socials.whatsapp+'?text='+encodeURIComponent('Hola, ARTBAN. Tengo una duda sobre mi cotización #'+data.reference+'.');
       const bill=$('bill');bill.replaceChildren();
-      for(const [label,value] of [['Base',data.base_cents],['IVA (16 %)',data.iva_cents],['Total MXN',total]]){
+      for(const [label,value] of [['Base',data.base_cents],['IVA',data.iva_cents],['Total MXN',total]]){
         if(value==null)continue;
         const row=document.createElement('div'),key=document.createElement('span'),val=document.createElement('strong');
         key.textContent=label;val.textContent=money.format(value/100);row.append(key,val);bill.append(row);
       }
       bill.hidden=false;
+      $('deliveryTerms').textContent=(data.iva_cents==null?'':'Ya incluye IVA. ')+'Facturamos. El envío se cotiza aparte según tu destino.';
       $('validity').textContent=data.can_pay?'Vigente hasta el '+new Date(data.expires*1000).toLocaleString('es-MX',{dateStyle:'medium',timeStyle:'short',timeZone:'America/Mexico_City'})+' (hora del centro de México).':'';
       pay.hidden=!data.can_pay;
-      note.textContent=data.can_pay?'Al continuar aceptas el encargo de tu PDF. Confirma la entrega con el estudio. El cobro se autoriza en Mercado Pago.':
+      note.textContent=data.can_pay?'Confirma la entrega con el estudio antes de pagar. Al continuar aceptas el encargo de tu PDF y podrás autorizar el pago en Mercado Pago.':
         data.state==='approved'?'Tu pago ya está confirmado. Gracias por elegir ARTBAN.':
         'Este pedido ya tiene una operación en curso o requiere revisión. Consulta al estudio antes de pagar.';
     }catch(e){

@@ -198,7 +198,7 @@ window.createContentManager=function(api,say,reloadInventory){
       else addVariant({name:'Estándar'});
       plus.onclick=()=>{addVariant();dirty=true;variants.lastChild.querySelector('input').focus()};
       variants.oninput=price.oninput=updateTotals;
-      block.append(el('h3',canvas?'Tamaños y acabados':'Acabados'),variants,plus,el('p','Cada acabado mantiene su posición en inventario. Los nuevos empiezan con cero unidades. Los totales incluyen 16 % de IVA antes de promociones.'));
+      block.append(el('h3',canvas?'Tamaños y acabados':'Acabados'),variants,plus,el('p','Cada acabado mantiene su posición en inventario. Los nuevos empiezan con cero unidades. El total ya incluye IVA. Las promociones se aplican en la tienda.'));
       grid.append(block);
       fields.type.onchange=()=>{
         const custom=fields.type.value==='custom';
