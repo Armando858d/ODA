@@ -96,3 +96,13 @@ En Cotizaciones ingresa la base del encargo completo y guarda para compartir la 
 La migración `0009_artban_sales.sql` conserva las cotizaciones anteriores sin recalcular sus importes. Cada aprobación verificada genera un registro único por pedido para el servicio de avisos. Los pagos de prueba quedan excluidos. Abre de nuevo la app después de actualizar para cargar el receptor de avisos.
 
 Para publicar una nueva versión de pagos conservando la configuración activa, usa `pnpm exec wrangler versions upload --config wrangler.live.jsonc --keep-vars` y comprueba la configuración y el catálogo en la vista previa antes de activar la versión. El archivo `wrangler.jsonc` contiene valores iniciales diferentes de producción.
+
+## PDF para el cliente
+
+Guarda la solicitud como **Cotizada** con su precio base. El botón **Generar cotización PDF** también aparece en los pedidos personalizados. En un celular compatible, elige compartir y selecciona el contacto en WhatsApp. También puedes descargar el PDF y adjuntarlo al chat como documento.
+
+La app genera el archivo en el navegador con pdf-lib 1.17.1 y qrcode-generator 1.4.4, cargados desde el sitio solo cuando hacen falta. El PDF individual omite notas internas y se genera por separado del archivo administrativo. El servidor consulta la cotización guardada y devuelve los datos necesarios a la sesión privada. Los importes antiguos se respetan sin inventar un desglose.
+
+El enlace firmado abre `cotizacion.html` con el folio, el total y la vigencia. La consulta pública nunca devuelve el nombre, el teléfono, el correo ni las notas. La vigencia máxima es de siete días, limitada por la fecha de archivo de la solicitud o el vencimiento del enlace de Mercado Pago que ya exista. Abrir el PDF o consultar la propuesta no crea un pedido. Al confirmar el cliente, se reutiliza el flujo de conversión y pago. El enlace no permite pagar cuando el importe ya no coincide o el pedido ya está aprobado. Si el estudio cierra la solicitud sin convertirla, se bloquea el pago.
+
+Para actualizar esta función, despliega primero la versión de Cloudflare y después la app de GitHub Pages. No hace falta otra migración después de la 0009.

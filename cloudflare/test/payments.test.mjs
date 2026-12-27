@@ -475,3 +475,69 @@ test('existing quoted totals remain unchanged when editing notes',async()=>{
  const r=(await requestAdmin('/api/admin/requests','GET',null,e)).requests[0];
  assert.equal(r.quote_cents,10000);assert.equal(r.base_cents,null);
 });
+
+test('a PDF invitation is private, does not create an order on open and stops accepting payments after approval',async()=>{
+ const e={...env(),ADMIN_TOKEN:'t'.repeat(40)};
+ const {id}=await createRequest({name:'Nombre del cliente',email:'buyer@example.org',phone:'1234567890',
+    piece:'Lienzo',size:'30 cm',quantity:3,details:'Información de referencia'},crypto.randomUUID(),e);
+ const call=(path,data,auth=false)=>worker.fetch(new Request(e.API_URL+'/api/'+path,{method:'POST',
+    headers:{Origin:new URL(e.SITE_URL).origin,'Content-Type':'application/json',...(auth?{Authorization:'Bearer '+e.ADMIN_TOKEN}:{})},
+    body:JSON.stringify(data)}),e);
+ const amount={id,quote_cents:11600};
+ const save=(status='quoted',base_cents=10000)=>call('admin/requests',{id,status,base_cents,
+    quote_cents:base_cents+Math.round(base_cents*.16),internal_notes:'Notas privadas'},true);
+ const generate=()=>call('admin/requests/document',amount,true);
+ assert.equal((await call('admin/requests/document',amount)).status,401);
+ assert.equal((await generate()).status,409);
+ assert.equal((await save()).status,200);
+ const doc=await (await generate()).json();
+ assert.equal(doc.name,'Nombre del cliente');assert.equal(doc.base_cents,10000);assert.equal(doc.iva_cents,1600);
+ assert(!JSON.stringify(doc).includes('Notas privadas'));
+ assert.equal(new URL(doc.url).pathname,'/ODA/cotizacion.html');
+ const token=new URL(doc.url).hash.slice(1);
+ const view=()=>call('quote-payment',{token,action:'view'});
+ const accept=()=>call('quote-payment',{token,action:'accept',confirm:true,quote_cents:11600});
+ assert.equal((await call('quote-payment',{token:'',action:'view'})).status,404);
+ assert.equal((await call('quote-payment',{token,action:'accept',confirm:false,quote_cents:11600})).status,400);
+ const preview=await (await view()).json();
+ assert.equal(preview.can_pay,true);assert.equal(preview.quote_cents,11600);
+ assert.deepEqual(Object.keys(preview).sort(),['base_cents','can_pay','expires','iva_cents','quote_cents','reference','state']);
+ assert.equal(e.DB.sql.prepare('SELECT COUNT(*) n FROM orders').get().n,0);
+ let links=0;
+ await mock(async (url,init)=>{
+  assert.equal(JSON.parse(init.body).items[0].unit_price,116);links++;return preference();
+ },async()=>{
+  const accepted=await (await accept()).json();assert(accepted.checkout_url);
+  assert.deepEqual(await (await accept()).json(),accepted);
+ });
+ assert.equal(links,1);
+ const orders=e.DB.sql.prepare('SELECT * FROM orders').all();assert.equal(orders.length,1);
+ const order=orders[0];
+ assert.equal((await (await generate()).json()).order_id,order.id);
+ await applyPayment({...payment(order.id),transaction_amount:116},e);
+ assert.equal((await (await view()).json()).can_pay,false);
+ assert.equal((await accept()).status,409);
+ assert.equal((await (await generate()).json()).url,null);
+ e.DB.sql.prepare('DELETE FROM custom_requests WHERE id=?').run(id);
+ const archived=await (await generate()).json();
+ assert.equal(archived.quote_cents,11600);assert.equal(archived.state,'approved');assert.equal(archived.url,null);
+});
+
+test('withdrawn, revised and expired quotations do not open a checkout',async()=>{
+ const e={...env(),ADMIN_TOKEN:'f'.repeat(40)};
+ const {id}=await createRequest({name:'Cliente',email:'demo@example.org',phone:'',piece:'Gato',size:'15 cm',quantity:1,details:'Azul'},crypto.randomUUID(),e);
+ const update=(status='quoted',base_cents=10000)=>requestAdmin('/api/admin/requests','POST',{id,status,base_cents,
+   quote_cents:base_cents+Math.round(base_cents*.16),internal_notes:''},e);
+ const post=(path,data)=>worker.fetch(new Request(e.API_URL+'/api/'+path,{method:'POST',
+   headers:{Origin:new URL(e.SITE_URL).origin,'Content-Type':'application/json',Authorization:'Bearer '+e.ADMIN_TOKEN},body:JSON.stringify(data)}),e);
+ await update();
+ const d=await (await post('admin/requests/document',{id,quote_cents:11600})).json();
+ const accept=()=>post('quote-payment',{token:new URL(d.url).hash.slice(1),action:'accept',confirm:true,quote_cents:11600});
+ await update('closed');assert.equal((await accept()).status,409);
+ await update('quoted',20000);assert.equal((await accept()).status,409);
+ await update();
+ const original=Date.now;
+ try{Date.now=()=>original()+8*86400000;assert.equal((await accept()).status,410)}
+ finally{Date.now=original}
+ assert.equal(e.DB.sql.prepare('SELECT count(*) n FROM orders').get().n,0);
+});

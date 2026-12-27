@@ -19,12 +19,12 @@ test('admin loads its dependencies in order and the old inventory link opens the
   assert.match(html,/id="panel" hidden/);
 });
 
-test('theme defaults to dark, switches images, and works when browser storage is unavailable',()=>{
+test('theme defaults to dark, updates browser colors, and works when browser storage is unavailable',()=>{
   for(const restricted of [false,true]){
     const handlers={},root={dataset:{}},hero={},store=new Map();
     const document={
       readyState:'loading',documentElement:root,currentScript:{hasAttribute:()=>false},
-      querySelector:s=>s==='img[data-campaign]'?hero:null,querySelectorAll:()=>[],
+      querySelector:s=>s==='meta[name=theme-color]'?hero:null,querySelectorAll:()=>[],
       addEventListener:(key,fn)=>{handlers[key]=fn}
     };
     const window={addEventListener:(key,fn)=>{handlers[key]=fn}};
@@ -36,18 +36,18 @@ test('theme defaults to dark, switches images, and works when browser storage is
     document.readyState='interactive';
     handlers.DOMContentLoaded();
     assert.equal(root.dataset.theme,'dark');
-    assert.match(hero.src,/noche-/);
+    assert.equal(hero.content,'#111113');
     handlers.click({target:{closest:()=>true}});
     assert.equal(root.dataset.theme,'light');
-    assert.match(hero.src,/estudio-/);
+    assert.equal(hero.content,'#fbfaf6');
     if(!restricted)assert.equal(store.get('artban-theme'),'light');
     handlers.storage({key:'artban-theme',newValue:'dark'});
     assert.equal(root.dataset.theme,'dark');
   }
 });
 
-test('all three responsive images exist for both campaigns',()=>{
-  for(const mode of ['estudio','noche']) for(const width of [720,1200,1536]){
+test('all three responsive images exist for the hero and existing campaign assets',()=>{
+  for(const mode of ['estudio','noche','barrio']) for(const width of [720,1200,1536]){
     assert.ok(existsSync(new URL('assets/optimized/'+mode+'-'+width+'.webp',root)));
   }
 });

@@ -364,7 +364,23 @@ const views = {
   tienda:catalog, envios:shipping, personalizados:quotePage, calculadora:quotePage,
   'crear-lienzo':quotePage, proyectos:studio, checkout
 };
-if (page==='index') featuredProducts();
+if (page==='index') {
+  featuredProducts();
+  for(const link of document.querySelectorAll('.showcase-links a')){
+    const item=productFor(link.dataset.piece);
+    if(item)link.dataset.detail=item.id;
+    else link.hidden=true;
+  }
+  if('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const appear=new IntersectionObserver(entries=>{
+      for(const entry of entries)if(entry.isIntersecting){
+        entry.target.classList.add('on-view');
+        appear.unobserve(entry.target);
+      }
+    },{threshold:.08});
+    document.querySelectorAll('.picks .section-head,.commissions,#picks article,.collection,.manifesto').forEach(el=>appear.observe(el));
+  }
+}
 else if (page==='checkout' && window.ODA_CATALOG_OFFLINE) {
   $('#main').innerHTML='<section class="wrap"><h1>Tu pedido</h1><p>Vuelve a conectarte para confirmar los precios y ver tu carrito.</p><a class="btn" href="checkout.html">Reintentar</a></section>';
 } else if (views[page]) $('#main').innerHTML=views[page]();

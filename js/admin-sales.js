@@ -37,7 +37,7 @@
     if(job.base_cents!=null)body.append(breakdown(job.base_cents,x.total_cents));
     else body.append(el('p','Importe acordado '+cash(x.total_cents)+' MXN'));
     const payment=el('div',undefined,'job-actions');
-    body.append(payment);
+    body.append(payment,window.artbanPdf.button(client.quote_id,x.total_cents));
     function showLink(value,expires){
       const url=new URL(value);
       if(!['www.mercadopago.com.mx','sandbox.mercadopago.com.mx'].includes(url.host)||url.protocol!=='https:'||url.username||url.password)throw Error('Enlace no válido.');
@@ -69,7 +69,7 @@
     if(r.order_id){
       const view=el('button','Ver pedido #'+r.order_id.slice(-6).toUpperCase()+' →');
       view.onclick=()=>window.odaAdmin.reopenOrder(r.order_id);
-      body.append(el('p','Cotización aceptada · '+cash(r.quote_cents)+' MXN'),view);
+      body.append(el('p','Cotización aceptada · '+cash(r.quote_cents)+' MXN'),view,window.artbanPdf.button(r.id,r.quote_cents));
       if(r.internal_notes)body.append(el('p','Notas internas · '+r.internal_notes));
       return body;
     }
@@ -113,6 +113,7 @@
       if(changed)reply.append(el('small','Guarda los cambios para compartir la respuesta.'));
       else reply.append(chat(r.phone,text,'Responder por WhatsApp ↗'),copy(text,'Copiar respuesta'));
       convert.hidden=changed||r.status!=='quoted'||!(r.quote_cents>0);
+      if(!convert.hidden)reply.append(window.artbanPdf.button(r.id,r.quote_cents));
     }
     price.oninput=()=>{if(Number(price.value)>0&&status.value!=='closed')status.value='quoted'};
     form.oninput=paint;
@@ -157,5 +158,5 @@
     $('confirmOrder').onclick=null;
     for(const id of ['convertText','convertAmount','convertError'])$(id).textContent='';
   };
-  window.artbanSales={editor,orderBox,breakdown,total};
+  window.artbanSales={editor,orderBox,breakdown,total,chat};
 })();

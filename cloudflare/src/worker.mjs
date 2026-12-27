@@ -1,4 +1,5 @@
 import {publicProducts} from './tax.mjs';
+import {quoteDocument,customerQuote} from './quote-documents.mjs';
 import {convertQuote,createQuoteLink} from './quote-orders.mjs';
 import {saveImage,imageResponse} from './images.mjs';
 import {marketplaces,createRequest,requestAdmin} from './requests.mjs';
@@ -213,7 +214,7 @@ const limits=new Map();
 function limit(request,path){
   const ip=request.headers.get('CF-Connecting-IP')||'local',key=ip+':'+(path.includes('/orders/')?'orders':path),minute=Math.floor(Date.now()/60000);
   if(limits.size>5000)limits.clear();let item=limits.get(key);if(!item||item.minute!==minute)item={minute,hits:0};item.hits++;limits.set(key,item);
-  if(item.hits>(['/api/checkout','/api/shipping/quotes','/api/requests'].includes(path)?15:120))fail(429,'Demasiadas solicitudes. Intenta en un minuto.');
+  if(item.hits>(['/api/checkout','/api/shipping/quotes','/api/requests','/api/quote-payment'].includes(path)?15:120))fail(429,'Demasiadas solicitudes. Intenta en un minuto.');
 }
 export default {
   async scheduled(event,env,ctx){
@@ -250,7 +251,8 @@ export default {
           const body=request.method==='POST'?await readBody(request,path==='/api/admin/content'?2000000:path==='/api/admin/images'?200000:16000):null;
           const match=path.match(/^\/api\/admin\/orders\/(4RT-[a-f0-9]{32})\/(rate|label|payment)$/);
           const customLink=path.match(/^\/api\/admin\/orders\/(4RT-[a-f0-9]{32})\/link$/);
-          if(path==='/api/admin/requests/order'&&request.method==='POST')result=await convertQuote(env,body);
+          if(path==='/api/admin/requests/document'&&request.method==='POST')result=await quoteDocument(env,body,{sign:hmac,config:config(env)});
+          else if(path==='/api/admin/requests/order'&&request.method==='POST')result=await convertQuote(env,body);
           else if(customLink&&request.method==='POST')result=await createQuoteLink(env,customLink[1],{mp,sign:hmac,config:config(env)});
           else if(path==='/api/admin/images'&&request.method==='POST')result=await saveImage(env,body?.data);
           else if(match&&request.method==='POST'){
@@ -270,6 +272,9 @@ export default {
             // The public payment switch and delivery options remain unchanged.
             result=await checkout(body,request.headers.get('Idempotency-Key'),{...env,PAYMENTS_ENABLED:'true'});
           }else if(['/api/admin/requests','/api/admin/marketplaces'].includes(path))result=await requestAdmin(path,request.method,body,env);else result=await admin(path,request.method,body,env,mp);
+        }else if(path==='/api/quote-payment'&&request.method==='POST'){
+          if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');
+          result=await customerQuote(env,await readBody(request,1024),{mp,sign:hmac,equal,config:config(env)});
         }else if(path==='/api/requests'&&request.method==='POST'){if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');result=await createRequest(await readBody(request),request.headers.get('Idempotency-Key'),env);
         }else if(path==='/api/shipping/quotes'&&request.method==='POST'){
           if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');

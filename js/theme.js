@@ -2,20 +2,8 @@
 (() => {
   const key = 'artban-theme';
   const root = document.documentElement;
-  const sizes = '(max-width:740px) 104vw, (min-width:1600px) 920px, 60vw';
-  const assets = () => {
-    const src = 'assets/optimized/' + (root.dataset.theme==='dark' ? 'noche' : 'estudio');
-    return [src+'-1200.webp', [720,1200,1536].map(w=>src+'-'+w+'.webp '+w+'w').join(', ')];
-  };
   function render() {
     const dark = root.dataset.theme === 'dark';
-    const hero = document.querySelector('img[data-campaign]');
-    if (hero) {
-      const [src,set] = assets();
-      hero.sizes = sizes;
-      hero.srcset = set;
-      hero.src = src;
-    }
     for (const button of document.querySelectorAll('[data-theme-switch]')) {
       button.title = dark ? 'Activar modo claro' : 'Activar modo oscuro';
       button.setAttribute('aria-label',button.title);
@@ -31,14 +19,6 @@
     if (document.readyState!=='loading') render();
   }
   try { set(localStorage.getItem(key)) } catch { set('dark') }
-  if (document.currentScript.hasAttribute('data-campaign')) {
-    const link = document.createElement('link');
-    link.rel='preload';
-    link.as='image';
-    [link.href,link.imageSrcset] = assets();
-    link.imageSizes=sizes;
-    document.head.append(link);
-  }
   document.addEventListener('DOMContentLoaded',render,{once:true});
   document.addEventListener('click',event=>{
     if(!event.target.closest('[data-theme-switch]'))return;

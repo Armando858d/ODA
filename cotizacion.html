@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111114">
+  <title>Tu cotización | ARTBAN</title>
+  <link rel="icon" href="assets/app/artban-192.png">
+  <link rel="stylesheet" href="css/admin.css?v=261227e">
+  <script src="js/theme.js?v=261227b"></script>
+  <script defer src="js/config.js"></script>
+  <script defer src="js/quote-payment.js?v=261227e"></script>
+</head>
+<body class="quote-page">
+  <header class="mast">
+    <div class="bar">
+      <a href="index.html" class="brand">ARTBAN</a>
+      <span class="admin-label">Arte urbano · México</span>
+      <a href="tienda.html" class="to-shop">Ver tienda ↗</a>
+      <button type="button" data-theme-switch aria-label="Cambiar tema"></button>
+    </div>
+  </header>
+  <main>
+    <section id="proposal" class="box">
+      <img src="assets/app/artban-192.png" alt="" width="60" height="60">
+      <div class="kicker" id="folio">Encargo personalizado</div>
+      <h1>Tu cotización</h1>
+      <div id="bill" class="tax-lines" hidden></div>
+      <p id="validity"></p>
+      <p id="paymentNote" role="status">Verificando la cotización…</p>
+      <button id="acceptOffer" hidden>Aceptar y pagar con Mercado Pago ↗</button>
+      <button id="tryAgain" class="minor" hidden>Volver a consultar</button>
+      <p>¿Dudas sobre tu pieza o la entrega? <a id="askStudio" href="https://wa.me/524492795557" target="_blank" rel="noopener noreferrer">Habla con ARTBAN ↗</a></p>
+      <a href="compra-segura.html" target="_blank" rel="noopener">Condiciones de compra y privacidad ↗</a>
+    </section>
+    <noscript>Activa JavaScript para consultar la vigencia y el importe de tu cotización.</noscript>
+  </main>
+</body>
+</html>
