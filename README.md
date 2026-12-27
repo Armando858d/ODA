@@ -4,10 +4,14 @@ Tienda de piezas 3D y arte del estudio en Aguascalientes. Frontend HTML/CSS/Java
 
 - Tienda: https://armando858d.github.io/ODA/
 - Administración de catálogo, ofertas, pedidos y conexiones: https://armando858d.github.io/ODA/admin.html
-- Existencias y paquetes: https://armando858d.github.io/ODA/admin-inventario.html
+- Existencias y paquetes: https://armando858d.github.io/ODA/admin.html#inventory
 - API pública de catálogo: https://oda-pagos.oda-pagos-cloudflare.workers.dev/api/content
 
 ## Documentación
+
+En celular, el menú inferior del panel da acceso a Inicio, Productos, Pedidos, Cotizaciones y Más. El inventario se abre desde el resumen, desde cada producto o desde Más. Las métricas utilizan los últimos 50 pedidos y hasta 100 solicitudes devueltas por el servidor. «Por enviar» excluye pruebas, pedidos sin pago confirmado, apartados liberados, incidencias y pedidos con guía. «Por cotizar» agrupa las solicitudes nuevas y en revisión. El aviso de inventario bajo incluye acabados con hasta tres unidades.
+
+El botón de sol o luna cambia el tema en la tienda y el panel. Se recuerda la elección de color en el navegador. La clave del panel solo se usa en memoria dentro de la sesión.
 
 [Implementación, cambios, administración y despliegue](docs/IMPLEMENTACION.md) documenta el trabajo realizado, la estructura de archivos, los flujos y las limitaciones. [Configuración del servidor](cloudflare/README.md) contiene las instrucciones de Workers y D1.
 

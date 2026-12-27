@@ -1,10 +1,105 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>ARTBAN</title><link rel="stylesheet" href="css/admin.css?v=20261128-archives"><script src="js/admin-content.js?v=20261104-2" defer></script><script src="js/admin.js?v=20261128-archives" defer></script><link rel="icon" type="image/png" href="assets/images/artban-symbol.png?v=20261019-3"><script src="js/admin-payment-test.js?v=20261026-1" defer></script><script src="js/admin-sections.js?v=20261128-archives" defer></script></head><body><main>
-<header><a href="index.html">ARTBAN / ODA STUDIO</a><span>Administración privada</span><button id="logout" hidden>Cerrar sesión</button></header>
-<h1>Tu estudio, en orden.</h1><p>Tu catálogo, tus colecciones y cada pedido, con secciones claras.</p>
-<form id="login"><label>Clave privada del panel<input id="key" type="password" autocomplete="current-password" required minlength="32"></label><button>Entrar al panel</button><p>Usa el valor que guardaste como ADMIN_TOKEN. La clave permanece solo en esta pestaña hasta cerrar sesión o recargar.</p></form>
-<p id="message" role="status" aria-live="polite"></p>
-<div id="panel" hidden><nav class="dashboard-nav" aria-label="Secciones del panel"><a href="#contentManager">Catálogo y promociones</a><a href="admin-inventario.html">Existencias y paquetes ↗</a><a href="#orders">Pedidos</a><a href="#shopSettings">Condiciones</a><a href="actualizar-cloudflare.html">Actualizar servidor</a><a href="#origin">Envíos</a></nav><section id="contentManager"><span class="admin-eyebrow">EL ESTUDIO / CATÁLOGO</span><h2>Haz espacio para lo nuevo.</h2><p>Publica piezas, organiza colecciones y programa ofertas.</p></section><section><h2>Conexiones</h2><p id="connections"></p><button id="verify">Comprobar Mercado Pago</button><button id="refresh">Actualizar datos</button><p>Comprobar la credencial no realiza cobros. Los pagos y las guías requieren una prueba completa antes de activarse.</p></section>
-<section><h2>Origen de los paquetes</h2><p>Dirección privada del remitente para las guías. Para entregas dentro de Aguascalientes, los clientes te contactan por WhatsApp.</p><form id="origin" class="grid">
+<!doctype html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#111113">
+  <title>Administración | ARTBAN · ODA Studio</title>
+  <link rel="icon" href="assets/images/favicon.png">
+  <script src="js/theme.js?v=261227b"></script>
+  <link rel="stylesheet" href="css/admin.css?v=261227b">
+  <script src="js/admin-content.js?v=261227b" defer></script>
+  <script src="js/admin-inventario.js?v=261227b" defer></script>
+  <script src="js/admin.js?v=261227b" defer></script>
+  <script src="js/admin-payment-test.js?v=261227b" defer></script>
+  <script src="js/admin-sections.js?v=261227b" defer></script>
+</head>
+<body>
+<header class="mast">
+  <div class="bar">
+    <a class="brand" aria-label="ARTBAN, abrir tienda en otra pestaña" href="index.html" target="_blank" rel="noopener">ARTBAN</a>
+    <span class="admin-label">ODA Studio</span>
+    <a class="to-shop" href="tienda.html" target="_blank" rel="noopener">Ver tienda ↗</a>
+    <button type="button" data-theme-switch aria-label="Cambiar tema"></button>
+    <button id="logout" class="minor" hidden>Salir</button>
+  </div>
+</header>
+<main>
+  <p id="message" role="status" aria-live="polite"></p>
+  <form id="login">
+    <div class="studio-poster" aria-hidden="true">
+      <span class="poster-brand">ARTBAN ✳ ODA</span>
+      <img src="assets/optimized/noche-720.webp" alt="" width="720" height="480">
+      <small>Aguascalientes · México</small>
+    </div>
+    <div class="login-copy">
+      <span class="kicker">Acceso privado</span>
+      <h1>Panel del estudio</h1>
+      <p>Gestiona tus productos, pedidos y cotizaciones.</p>
+      <label for="key">Clave de administrador</label>
+      <div class="password">
+        <input id="key" type="password" autocomplete="current-password" required minlength="32" placeholder="Escribe tu clave" autocapitalize="none" spellcheck="false">
+        <button type="button" id="showKey" class="minor" aria-pressed="false">Mostrar</button>
+      </div>
+      <button type="submit">Entrar al panel <span>→</span></button>
+      <p class="hint">La sesión termina al salir o recargar esta pestaña.</p>
+    </div>
+  </form>
+  <div id="panel" hidden>
+    <nav class="admin-nav" aria-label="Administración"></nav>
+    <div class="desk">
+      <div class="heading"><h1 id="sectionTitle" tabindex="-1">Resumen</h1><button id="refresh" class="minor">Actualizar ↻</button></div>
+      <section data-panel="overview" class="bare">
+        <div id="adminMetrics" class="metrics"></div>
+        <div class="quick">
+          <button id="newPiece">＋ Nuevo producto</button>
+          <button class="minor" data-jump="inventory">Ver inventario →</button>
+        </div>
+        <div class="columns">
+          <div class="box"><div class="row-title"><h2>Pedidos recientes</h2><button class="text" data-jump="sales">Ver todos ↗</button></div><div id="lastOrders"></div></div>
+          <div class="box"><div class="row-title"><h2>Por cotizar</h2><button class="text" data-jump="requests">Ver todas ↗</button></div><div id="lastRequests"></div></div>
+        </div>
+        <div class="box"><div class="row-title"><h2>Inventario bajo</h2><button class="text" id="viewLow">Revisar →</button></div><div id="lowStock"></div></div>
+      </section>
+      <section data-panel="catalog" id="contentManager" class="bare"></section>
+      <section data-panel="inventory" class="bare">
+        <div class="filters">
+          <input id="inventorySearch" type="search" aria-label="Buscar pieza o acabado" placeholder="Buscar pieza o acabado">
+          <select id="inventoryCategory" aria-label="Filtrar inventario"><option value="all">Todo el inventario</option><option value="low">Hasta 3 unidades</option><option value="empty">Agotados</option><option value="pieces">Piezas</option><option value="canvases">Lienzos</option></select>
+        </div>
+        <p id="inventoryCount" class="count" role="status"></p>
+        <div id="inventory"></div>
+      </section>
+      <section data-panel="sales" class="bare">
+        <div class="filters">
+          <input type="search" id="orderSearch" aria-label="Buscar pedidos" placeholder="Cliente, referencia o pieza">
+          <select id="orderFilter" aria-label="Filtrar pedidos">
+            <option value="all">Todos los pedidos</option><option value="ready">Por enviar</option><option value="approved">Pagados</option>
+            <option value="pending">Pago pendiente</option><option value="review">Revisar</option><option value="shipped">Con guía</option><option value="test">Pruebas</option>
+          </select>
+        </div>
+        <p id="orderCount" class="count" role="status"></p>
+        <div id="orders"></div>
+      </section>
+      <section data-panel="requests" class="bare">
+        <div class="filters">
+          <input type="search" id="quoteSearch" aria-label="Buscar cotizaciones" placeholder="Cliente, pieza o referencia">
+          <select id="quoteFilter" aria-label="Filtrar cotizaciones"><option value="all">Todas las solicitudes</option><option value="open">Por cotizar</option><option value="new">Nuevas</option><option value="reviewing">En revisión</option><option value="quoted">Cotizadas</option><option value="closed">Cerradas</option></select>
+        </div>
+        <p class="count" id="quoteCount" role="status">Cargando solicitudes…</p>
+        <div id="requestsList"></div>
+      </section>
+      <section data-panel="more" class="bare" id="otherSections"></section>
+      <section data-panel="origin"><h2>Origen de los paquetes</h2><p>Dirección privada del remitente para las guías. Las entregas locales se coordinan por WhatsApp.</p><form id="origin" class="grid">
 <label>Nombre del remitente<input name="name" required maxlength="100"></label><label>Correo<input name="email" type="email" required></label><label>Teléfono<input name="phone" type="tel" required></label><label>Calle<input name="street" required></label><label>Número exterior/interior<input name="number" required maxlength="20"></label><label>Colonia<input name="district" required></label><label>Ciudad<input name="city" value="Aguascalientes" required></label><label>Código de estado (ej. AG)<input name="state" value="AG" required maxlength="3"></label><label>Código postal<input name="postalCode" value="20263" pattern="[0-9]{5}" required></label><label>Referencia<input name="reference" maxlength="150"></label><button>Guardar origen privado</button></form></section>
-<section><h2>Últimos pedidos</h2><div id="orders"></div></section><section data-panel="requests"><span class="kicker">IDEAS POR CREAR</span><h2>Cotizaciones de personalizados</h2><button id="loadRequests">Actualizar solicitudes</button><div id="requestsList"></div></section><section data-panel="channels"><h2>Tus otras tiendas</h2><p>Pega un enlace oficial para habilitar cada plataforma. Un campo vacío aparece como No disponible en la tienda.</p><form id="marketplaceForm" class="grid"><label>Mercado Libre<input name="mercadolibre" type="url" placeholder="https://..."></label><label>Amazon<input name="amazon" type="url" placeholder="https://..."></label><label>TikTok<input name="tiktok" type="url" placeholder="https://www.tiktok.com/@artb4nn"></label><button>Guardar enlaces</button></form></section></div>
-</main></body></html>
+      <section data-panel="channels"><h2>Canales de venta</h2><p>Pega el enlace oficial de cada plataforma. Deja un campo vacío para quitar el enlace de venta.</p><form id="marketplaceForm" class="grid"><label>Mercado Libre<input name="mercadolibre" type="url" placeholder="https://..."></label><label>Amazon<input name="amazon" type="url" placeholder="https://..."></label><label>TikTok<input name="tiktok" type="url" placeholder="https://www.tiktok.com/@artb4nn"></label><button>Guardar enlaces</button></form></section>
+      <section data-panel="settings"><h2>Conexiones</h2><p id="connections"></p><button id="verify">Comprobar Mercado Pago</button><p>Estas comprobaciones no generan cargos ni compran guías.</p></section>
+      <section data-panel="settings"><h2>Mantenimiento</h2><a href="actualizar-cloudflare.html" target="_blank" rel="noopener">Actualizar servidor ↗</a></section>
+    </div>
+  </div>
+</main>
+<noscript>Activa JavaScript para acceder al panel.</noscript>
+</body>
+</html>

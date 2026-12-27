@@ -46,13 +46,13 @@ Si falla el catálogo, se usa el catálogo de referencia con un aviso. Si falla 
 
 ### Catálogo, pedidos y configuración — `admin.html`
 
-Permite gestionar piezas, colecciones y promociones; revisar los pedidos; guardar el remitente; comprobar conexiones y preparar pedidos de prueba. No contiene los formularios de existencias y paquetes. Su navegación enlaza a la página independiente de inventario.
+El panel reúne piezas, colecciones, promociones, inventario, pedidos y cotizaciones. En celular, Más da acceso a envíos, condiciones, canales de venta, configuración y pruebas de pago. La edición del catálogo permite ordenar la portada de cada galería y ajustar los acabados por separado.
 
 `js/admin-content.js` construye el editor de contenido: búsqueda, pestañas, creación y edición, precios, acabados, fotos y programación de ofertas. `js/admin.js` gestiona autenticación en memoria, pedidos, origen y conexiones.
 
-### Existencias y paquetes — `admin-inventario.html`
+### Existencias y paquetes — `admin.html#inventory`
 
-Utiliza `js/admin-inventario.js`. Consulta el estado del inventario, sin cargar pedidos ni el editor del catálogo. Tiene búsqueda por nombre/acabado y un formulario por variante para unidades disponibles, peso en kg, largo, ancho y alto en cm.
+La dirección anterior `admin-inventario.html` abre la sección del mismo panel. `js/admin-inventario.js` usa la sesión del panel y las respuestas de estado y catálogo. Permite buscar por pieza o acabado y editar unidades, peso en kg y medidas en cm.
 
 Guardar envía `previous_stock` junto con el nuevo stock; el servidor rechaza un guardado si otra operación cambió las existencias mientras el formulario estaba abierto. Se mantienen los límites y validaciones del servidor. Cada unidad utiliza una caja independiente en la cotización actual.
 
@@ -92,11 +92,11 @@ Las opciones reales de cuotas dependen de Mercado Pago; la interfaz no promete m
 | `js/social.js` | Redes sociales y contacto local |
 | `js/lienzos.js` | Sección de lienzos |
 | `js/promociones.js` | Colecciones y promociones del servidor |
-| `css/refined.css` | Ajustes visuales y responsive actuales |
+| `css/artban.css`, `js/theme.js` | Estilos adaptables y selección de tema |
 | `admin.html`, `js/admin.js` | Pedidos, conexiones y panel principal |
 | `js/admin-content.js` | Editor de productos, colecciones y ofertas |
-| `admin-inventario.html`, `js/admin-inventario.js` | Existencias y paquetes separados |
-| `css/admin.css` | Estilos de ambas páginas administrativas |
+| `admin-inventario.html`, `js/admin-inventario.js` | Enlace anterior y gestión de existencias y paquetes |
+| `css/admin.css`, `js/admin-sections.js` | Estilos, navegación y cotizaciones del panel |
 | `cloudflare/src/worker.mjs` | Router API, pagos y validaciones |
 | `cloudflare/src/content.mjs` | Contenido editable y descuentos |
 | `cloudflare/src/admin.mjs` | API privada administrativa |

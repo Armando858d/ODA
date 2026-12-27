@@ -11,6 +11,7 @@ document.getElementById('header').innerHTML = `
       ${navigation.map(([id,label])=>`<a href="${id}.html" ${activePage===id?'aria-current="page"':''}>${label}</a>`).join('')}
     <a class="mobile-contact" href="${STORE_CONFIG.socials.whatsapp}" target="_blank" rel="noopener">WhatsApp ↗</a></nav>
     <div class="nav-actions">
+      <button class="icon-button" data-theme-switch aria-label="Cambiar tema"></button>
       <a class="icon-button" href="tienda.html?buscar=1" aria-label="Buscar productos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="m16 16 5 5"/></svg></a>
       <a class="icon-button" id="savedLink" href="tienda.html?favoritos=1" aria-label="Mis favoritos">${heart}</a>
       <button id="cartButton" aria-label="Abrir carrito" disabled>
