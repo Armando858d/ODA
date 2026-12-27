@@ -46,7 +46,7 @@
     const doc=await PDFDocument.create();
     const number=data.id.slice(-8).toUpperCase();
     doc.setTitle('ARTBAN · Cotización '+number);
-    doc.setAuthor('ARTBAN · ODA Studio');
+    doc.setAuthor('ARTBAN · ODA X SEMILLA');
     doc.setLanguage('es-MX');
     const [regular,bold,logo,word,title]=await Promise.all([
       doc.embedFont(StandardFonts.Helvetica),doc.embedFont(StandardFonts.HelveticaBold),
@@ -106,7 +106,8 @@
     box(0,656,612,6,lilac);
     page.drawImage(logo,{x:22,y:685,width:100,height:100*logo.height/logo.width});
     page.drawImage(word,{x:119,y:702,width:158,height:158*word.height/word.width,rotate:degrees(3)});
-    text('ARTESANO URBANO DE MÉXICO',126,693,8.5,bold,lilac);
+    const studio='ODA X SEMILLA';
+    text(studio,196-bold.widthOfTextAtSize(studio,11)/2,693,11,bold,lilac);
     page.drawImage(title,{x:360,y:705,width:216,height:216*title.height/title.width});
     text(data.mode==='test'?'MUESTRA  /  SIN VALOR COMERCIAL':'ESTUDIO  /  AGUASCALIENTES, MX',570,691,9,bold,white,true);
     for(let i=0;i<6;i++)line(287+i*7,655,298+i*7,663,black,3);
@@ -157,7 +158,7 @@
       text('Consulta al estudio para conocer los siguientes pasos de tu pedido.',60,97,11,regular,white);
     }
     link(42,208,182,18,'https://wa.me/524492795557?text='+encodeURIComponent('Hola, ARTBAN. Quiero revisar el envío de mi cotización #'+number+'.'));
-    text('ARTBAN    /    ODA STUDIO',42,31,9,bold);
+    text('ARTBAN    /    ODA X SEMILLA',42,31,9,bold);
     text('WhatsApp  +52 449 279 5557',306,31,10,bold);
     link(303,22,148,24,'https://wa.me/524492795557');
     text('@artb4nn',570,31,10,bold,violet,true);link(521,22,52,24,'https://www.instagram.com/artb4nn/');

@@ -1,11 +1,11 @@
 'use strict';
 // Capa editorial: conserva catálogo, carrusel automático y checkout.
 document.body.classList.add('skate-edition');
-const studioMark=document.querySelector('.wordmark small');if(studioMark)studioMark.textContent='Semilla + ODA';
+const studioMark=document.querySelector('.wordmark small');if(studioMark)studioMark.textContent='ODA X SEMILLA';
 if(page==='index'){
  document.querySelector('main').classList.add('skate-home');
  const hero=document.querySelector('.hero');
- hero.querySelector('.eyebrow').textContent='ARTBAN · SEMILLA + ODA';
+ hero.querySelector('.eyebrow').textContent='ARTBAN · ODA X SEMILLA';
  hero.querySelector('h1').innerHTML='TU HISTORIA.<br><em>OTRA FORMA.</em>';
  hero.querySelector('.hero-content p').textContent='Figuras 3D y lienzos que hablan de ti. Elige una pieza del estudio o dale forma a una idea propia.';
  hero.querySelector('.hero-content .btn').innerHTML='ARMA TU COLECCIÓN <span>↗</span>';
@@ -14,7 +14,7 @@ if(page==='index'){
  hero.querySelector('.hero-sticker').setAttribute('aria-label','100 por ciento actitud. Piezas con identidad.');
  hero.querySelector('.hero-sticker small').textContent='DISEÑO CON IDENTIDAD';
  hero.insertAdjacentHTML('beforeend',`<div class="hero-coordinate" aria-hidden="true">AGUASCALIENTES, MX<br>ARTE • OBJETOS • CULTURA</div>`);
- const ticker=document.querySelector('.ticker');ticker.innerHTML='<div>'+Array(4).fill('<span>FUERA DEL MOLDE</span> ✳ <span>HECHO CON ACTITUD</span> ✳ <span>ODA STUDIO</span> ✳ ').join('')+'</div>';
+ const ticker=document.querySelector('.ticker');ticker.innerHTML='<div>'+Array(4).fill('<span>FUERA DEL MOLDE</span> ✳ <span>HECHO CON ACTITUD</span> ✳ <span>ODA X SEMILLA</span> ✳ ').join('')+'</div>';
  const heads=document.querySelectorAll('.skate-home .section-head');
  if(heads[0]){heads[0].querySelector('.eyebrow').textContent='ELIGE LO QUE VA CONTIGO / 01';heads[0].querySelector('h2').innerHTML='TU ESPACIO.<br><span>TUS REGLAS.</span>';}
  if(heads[1]){heads[1].querySelector('.eyebrow').textContent='ENCUENTRA LO QUE VA CONTIGO / 02';heads[1].querySelector('h2').textContent='¿CUÁL ES TU ROLLO?';}

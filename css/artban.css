@@ -1,4 +1,4 @@
-/* ARTBAN · ODA Studio */
+/* ARTBAN · ODA X SEMILLA */
 @font-face{font-family:Knewave;src:url(../assets/fonts/knewave.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Barlow;src:url(../assets/fonts/barlow-condensed.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Anton;src:url(../assets/fonts/anton.woff2) format("woff2");font-display:swap}
@@ -61,7 +61,7 @@ header{min-height:var(--nav);position:sticky;top:0;background:var(--paper);z-ind
 [data-theme=light] :is(.nav .wordmark,.intro-logo) img,[data-theme=light] main img[src="assets/images/artban-symbol.png"]{filter:invert(1)}
 .wordmark>span{display:flex;flex-direction:column;align-items:center}
 .wordmark b{font:400 34px/1 Knewave,var(--display);letter-spacing:-.022em;transform:rotate(-4deg)}
-.wordmark small{font:850 9px/1 "DM Sans",sans-serif;letter-spacing:.43em;margin:6px -4px 0 0}
+.wordmark small{font:850 10px/1 "DM Sans",sans-serif;letter-spacing:.21em;margin:6px -.21em 0 0;white-space:nowrap}
 .nav-links,.nav-actions,.icon-button,#cartButton{display:flex;align-items:center}
 .nav-links{font-size:15px;font-weight:660;gap:clamp(20px,2.35vw,44px);margin-left:4vw}
 .nav-links a{position:relative;padding:13px 0;white-space:nowrap}
@@ -159,7 +159,7 @@ header{min-height:var(--nav);position:sticky;top:0;background:var(--paper);z-ind
 .intro-logo{position:relative;width:84%;display:grid;place-items:center}
 .intro-logo img{width:100%;height:auto;object-fit:contain}
 .studio-intro strong{font:400 clamp(42px,7svh,66px)/1 Knewave,var(--display);letter-spacing:-.022em;transform:rotate(-4deg)}
-.studio-intro span{font:800 clamp(13px,2svh,17px)/1.3 Barlow,sans-serif;margin-top:14px;text-transform:uppercase;letter-spacing:.12em}
+.studio-intro span{font:800 clamp(13px,2svh,17px)/1.3 Barlow,sans-serif;margin-top:14px;text-transform:uppercase;letter-spacing:.24em}
 .intro-trail{margin-top:22px;border-radius:8px;width:124px;height:4px;background:var(--line);overflow:hidden}
 .intro-trail:before{content:"";display:block;width:100%;height:100%;background:var(--pop);border-radius:inherit}
 @media(prefers-reduced-motion:no-preference){
@@ -373,7 +373,7 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
   :root{--nav:64px;--frame:90%}
   .wordmark img{width:58px}
   .wordmark b{font-size:27px}
-  .wordmark small{font-size:8px;letter-spacing:.34em;margin-top:4px}
+  .wordmark small{font-size:8px;letter-spacing:.19em;margin-top:4px}
   .topline{font-size:11px;gap:9px;letter-spacing:0;min-height:30px}
   .topline .icon{width:16px;height:16px}
   .hero-inner{display:flex;flex-direction:column;min-height:0}
@@ -522,6 +522,7 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
 @media(min-width:901px) and (max-width:1080px){
   .nav .wordmark img{width:61px}
   .nav .wordmark b{font-size:29px}
+  .nav .wordmark small{font-size:9px}
   .nav .wordmark{gap:2px}
   .nav-links{gap:17px}.nav{gap:12px}#cartButton{margin-left:2px}.nav-actions{gap:0}.nav-actions .icon-button{width:37px}
 }

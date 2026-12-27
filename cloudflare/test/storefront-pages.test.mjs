@@ -19,6 +19,15 @@ test('the header, loading screen and quote use the same transparent ARTBAN artwo
   assert.match(nav,/class="intro-logo">\$\{studioLogo\}/);
 });
 
+test('ODA X SEMILLA appears below ARTBAN and on the home and loading screens',()=>{
+  for (const file of ['js/nav.js','admin.html','cotizacion.html']) {
+    assert.ok(read(file).includes('<b>ARTBAN</b><small>ODA X SEMILLA</small>'), file);
+  }
+  assert.ok(read('index.html').includes('<div class="studio-tag">ODA X SEMILLA</div>'));
+  assert.match(read('js/nav.js'), /<strong>ARTBAN<\/strong>\s*<span>ODA X SEMILLA<\/span>/);
+  assert.ok(read('js/admin-quote-pdf.js').includes('ODA X SEMILLA'));
+});
+
 test('every storefront page includes local assets and loads navigation before the catalog', () => {
   for (const page of pages) {
     const html = read(page+'.html');

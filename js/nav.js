@@ -3,8 +3,8 @@ const page = (location.pathname.split('/').pop() || 'index.html').replace('.html
 const activePage = ['calculadora','crear-lienzo'].includes(page) ? 'personalizados' : page;
 const navigation = [['index','Inicio'],['tienda','Tienda'],['personalizados','Personalizados'],['proyectos','El estudio'],['envios','Envíos']];
 const studioLogo = '<img src="assets/images/artban-symbol.png" width="940" height="788" alt="">';
-const brand = `<a class="wordmark" href="index.html" aria-label="ARTBAN · ODA Studio, inicio">
-  ${studioLogo}<span><b>ARTBAN</b><small>ODA STUDIO</small></span>
+const brand = `<a class="wordmark" href="index.html" aria-label="ARTBAN · ODA X SEMILLA, inicio">
+  ${studioLogo}<span><b>ARTBAN</b><small>ODA X SEMILLA</small></span>
 </a>`;
 // The catalog replaces the interior loading section as soon as its view is ready.
 function showStudioIntro() {
@@ -34,7 +34,7 @@ function showStudioIntro() {
       <div class="intro-logo">${studioLogo}</div>
     </div>
     <strong>ARTBAN</strong>
-    <span>Artesano urbano de México</span>
+    <span>ODA X SEMILLA</span>
     <div class="intro-trail"></div>`;
   if (panel) {
     panel.prepend(intro);
@@ -91,7 +91,7 @@ matchMedia('(max-width:900px)').addEventListener('change',()=>setMenu(false));
 document.getElementById('footer').innerHTML = `
   <div class="frame">
     <div class="footer-top">
-      <div>${brand}<p>Semilla + ODA Studio<br>Aguascalientes, México</p></div>
+      <div>${brand}<p>Aguascalientes, México</p></div>
       <div><h3>Explora</h3>
         <a href="tienda.html">Tienda</a>
         <a href="tienda.html?categoria=lienzo">Lienzos</a>
@@ -110,5 +110,5 @@ document.getElementById('footer').innerHTML = `
       </div>
       <div id="networks"><h3>Síguenos</h3><div data-channels></div></div>
     </div>
-    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ARTBAN · ODA Studio</span><span>Precios en MXN con IVA incluido</span></div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ARTBAN · ODA X SEMILLA</span><span>Precios en MXN con IVA incluido</span></div>
   </div>`;

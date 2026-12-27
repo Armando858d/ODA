@@ -1,4 +1,4 @@
-/* ARTBAN / ODA Studio · administración */
+/* ARTBAN / ODA X SEMILLA · administración */
 @font-face{font-family:Knewave;src:url(../assets/fonts/knewave.woff2) format("woff2");font-display:swap}
 @font-face{font-family:Barlow;src:url(../assets/fonts/barlow-condensed.woff2) format("woff2");font-weight:800;font-display:swap}
 @font-face{font-family:Anton;src:url(../assets/fonts/anton.woff2) format("woff2");font-display:swap}
@@ -49,9 +49,10 @@ a{color:var(--purple);font-weight:700;text-decoration:none}
 .brand{display:inline-flex;align-items:center;gap:3px;font:400 30px/1 Knewave,Anton,sans-serif;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
 .brand img{width:1.95em;height:auto;object-fit:contain}
 [data-theme=light] :is(.brand,#appDialog,#proposal) img,[data-theme=dark] #showInstall img{filter:invert(1)}
-.brand span{transform:rotate(-4deg)}
-.admin-label,.kicker,.studio-poster small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.admin-label{color:var(--muted);padding-left:22px;border-left:1px solid var(--edge)}
+.brand span{display:flex;flex-direction:column;align-items:center;gap:.18em}
+.brand b{font:inherit;transform:rotate(-4deg)}
+.brand small{font:850 .31em/1 "DM Sans",sans-serif;letter-spacing:.19em;margin-right:-.19em}
+.kicker,.studio-poster small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .to-shop{margin-left:auto;color:var(--ink);font-size:14px}
 [data-theme-switch]{background:transparent;color:var(--ink);display:grid;place-items:center;width:44px;height:44px;padding:0}
 #logout{padding-inline:17px}
@@ -63,6 +64,7 @@ main{width:var(--frame);margin:auto}
 .studio-poster img{width:100%;height:auto;mask-image:linear-gradient(transparent,#000 4%,#000 88%,transparent)}
 .poster-brand{font:400 clamp(32px,3.4vw,50px)/1.15 Knewave,Anton,sans-serif;transform:rotate(-4deg);color:#d4b3ff;align-self:center}
 .studio-poster small{text-align:center;color:#e1ff57}
+.poster-brand small{display:block;margin-top:.65em;font:850 .3em/1 "DM Sans",sans-serif;letter-spacing:.2em}
 .login-copy{align-self:center;padding:clamp(30px,4vw,68px)}
 .login-copy h1{margin-top:18px;font-size:clamp(40px,4vw,65px)}
 .login-copy p{font-size:16px}
@@ -191,7 +193,6 @@ body:has(dialog[open]){overflow:hidden}
  .bar{gap:12px}
  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .summary-link{padding:14px 0}
- .admin-label{display:none}
  .stock-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
  .studio-poster{padding-block:26px}
  .login-copy{padding:30px}
