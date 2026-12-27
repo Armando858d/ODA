@@ -50,7 +50,7 @@
     doc.setLanguage('es-MX');
     const [regular,bold,logo,word,title]=await Promise.all([
       doc.embedFont(StandardFonts.Helvetica),doc.embedFont(StandardFonts.HelveticaBold),
-      fetch('assets/app/artban-192.png').then(r=>r.arrayBuffer()).then(bytes=>doc.embedPng(bytes)),
+      fetch('assets/images/artban-symbol.png').then(r=>r.arrayBuffer()).then(bytes=>doc.embedPng(bytes)),
       lettering(doc,'ARTBAN','Knewave',178,'#fffcf5'),lettering(doc,'COTIZACIÓN','Anton',174,'#e1ff57')
     ]);
     const page=doc.addPage([612,792]);
@@ -104,9 +104,9 @@
     box(0,0,612,792,paper);
     box(0,662,612,130,black);
     box(0,656,612,6,lilac);
-    page.drawImage(logo,{x:30,y:692,width:76,height:76});
-    page.drawImage(word,{x:99,y:702,width:158,height:158*word.height/word.width,rotate:degrees(3)});
-    text('ARTESANO URBANO DE MÉXICO',106,693,8.5,bold,lilac);
+    page.drawImage(logo,{x:22,y:685,width:100,height:100*logo.height/logo.width});
+    page.drawImage(word,{x:119,y:702,width:158,height:158*word.height/word.width,rotate:degrees(3)});
+    text('ARTESANO URBANO DE MÉXICO',126,693,8.5,bold,lilac);
     page.drawImage(title,{x:360,y:705,width:216,height:216*title.height/title.width});
     text(data.mode==='test'?'MUESTRA  /  SIN VALOR COMERCIAL':'ESTUDIO  /  AGUASCALIENTES, MX',570,691,9,bold,white,true);
     for(let i=0;i<6;i++)line(287+i*7,655,298+i*7,663,black,3);

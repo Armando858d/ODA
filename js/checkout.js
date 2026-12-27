@@ -50,7 +50,7 @@ function renderSummary(items) {
 
   container.innerHTML = items.map(item => `
     <div class="summary-item">
-      <img src="assets/images/${item.image}" alt="${item.name}" onerror="this.src='assets/images/logo.png'">
+      <img src="assets/images/${item.image}" alt="${item.name}" onerror="this.src='assets/images/artban-symbol.png'">
       <div class="summary-item-info">
         <h4>${item.name}</h4>
         <p>${item.variant ? item.variant + ' · ' : ''}x${item.quantity}</p>

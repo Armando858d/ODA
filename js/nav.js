@@ -2,7 +2,56 @@
 const page = (location.pathname.split('/').pop() || 'index.html').replace('.html','');
 const activePage = ['calculadora','crear-lienzo'].includes(page) ? 'personalizados' : page;
 const navigation = [['index','Inicio'],['tienda','Tienda'],['personalizados','Personalizados'],['proyectos','El estudio'],['envios','Envíos']];
-const brand = '<a class="wordmark" href="index.html" aria-label="ARTBAN · ODA Studio, inicio"><b>ARTBAN</b><small>ODA STUDIO</small></a>';
+const studioLogo = '<img src="assets/images/artban-symbol.png" width="940" height="788" alt="">';
+const brand = `<a class="wordmark" href="index.html" aria-label="ARTBAN · ODA Studio, inicio">
+  ${studioLogo}<span><b>ARTBAN</b><small>ODA STUDIO</small></span>
+</a>`;
+// The catalog replaces the interior loading section as soon as its view is ready.
+function showStudioIntro() {
+  const panel = document.querySelector('main > .loading');
+  const home = page === 'index';
+  if (!panel && !home) return;
+  if (home) {
+    if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const navigationType = performance.getEntriesByType('navigation')[0]?.type;
+    if (navigationType === 'back_forward') return;
+    try {
+      if (navigationType !== 'reload' && sessionStorage.getItem('artban-welcome')) return;
+      sessionStorage.setItem('artban-welcome','1');
+    } catch {}
+  }
+  const intro = document.createElement('div');
+  intro.className = 'studio-intro'+(home?' studio-welcome':'');
+  intro.setAttribute('aria-hidden','true');
+  intro.innerHTML = `
+    <div class="intro-art">
+      <svg class="intro-marks" viewBox="0 0 320 238" fill="none" stroke-linecap="round" aria-hidden="true">
+        <path class="orbit" pathLength="1" d="M65 203C-70 130 272 -33 300 60S55 268 24 182Q12 150 53 108" />
+        <path class="spark" d="M47 19q2 24 22 26-20 1-22 23-2-22-22-23 20-2 22-26Z"/>
+        <path class="spark" d="M270 162q1 31 27 32-26 2-27 32-3-30-28-32 25-1 28-32Z"/>
+        <path class="ticks" d="M258 30l8-18m6 33 18-15m-9 26 23-3"/>
+      </svg>
+      <div class="intro-logo">${studioLogo}</div>
+    </div>
+    <strong>ARTBAN</strong>
+    <span>Artesano urbano de México</span>
+    <div class="intro-trail"></div>`;
+  if (panel) {
+    panel.prepend(intro);
+    return;
+  }
+  // The one-off welcome runs alongside the catalog. It never delays a request.
+  const controller = new AbortController();
+  const dismiss = () => { controller.abort(); intro.remove(); };
+  for (const event of ['pointerdown','keydown','wheel','touchmove','pagehide']) {
+    window.addEventListener(event,dismiss,{once:true,passive:true,signal:controller.signal});
+  }
+  intro.addEventListener('animationend',event=>{if(event.target===intro)dismiss()});
+  document.body.append(intro);
+  setTimeout(dismiss,1600);
+}
+showStudioIntro();
+
 const heart = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 5.6c-2.6-2.6-6.6-2.1-8.7.6C9.8 3.5 6 3 3.3 5.6c-2.1 2.2-2.2 5.7.3 8.2L12 21.5l8.4-7.7c2.5-2.5 2.4-6 .3-8.2Z"/></svg>';
 document.getElementById('header').innerHTML = `
   <div class="frame nav">

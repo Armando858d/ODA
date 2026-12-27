@@ -38,7 +38,7 @@ No se ha completado una inspección visual en un dispositivo físico dentro de e
 
 `js/experience.js` genera cuatro diapositivas. Cambian automáticamente cada 5.5 segundos con una transición de opacidad. Por petición del propietario se retiraron los botones anterior, siguiente y pausa. La animación se detiene cuando la pestaña está oculta, la portada queda fuera de vista o el sistema solicita movimiento reducido. El número y la descripción indican la pieza actual.
 
-`js/catalog-loader.js` crea una capa de carga independiente del contenido, con el logo recibido en `assets/images/artban-logo.png` centrado en el viewport. La marca y la línea de progreso se colocan debajo. Se bloquea temporalmente la interacción con el contenido mientras se construye la página. Al terminar, se restaura la interacción y se desvanece la capa en 450 ms; no hay una espera mínima artificial. La decodificación de la primera imagen tiene un límite de 1.2 s. La consulta del catálogo tiene un límite de 5 s y cada script uno de 12 s.
+`js/nav.js` muestra el logo original `assets/images/artban-symbol.png` en la cabecera y el pie de página. La portada anima la marca en la primera visita de cada pestaña y al recargar. El catálogo se descarga en paralelo y el visitante puede saltar la bienvenida al tocar la pantalla. Las páginas interiores usan el mismo logo hasta que llega el contenido. Los iconos del panel y las notificaciones están en `assets/app/omega-*.png`.
 
 Si falla el catálogo, se usa el catálogo de referencia con un aviso. Si falla la carga de scripts, se muestra una opción para volver a cargar. `prefers-reduced-motion` elimina las animaciones.
 

@@ -46,7 +46,10 @@ a{color:var(--purple);font-weight:700;text-decoration:none}
 .wide,.grid label:has(textarea),.editor-grid label:has(textarea),.editor-grid label:has(input[type=file]){grid-column:1/-1}
 .mast{border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:10}
 .bar{width:var(--frame);height:var(--bar);margin:auto;display:flex;align-items:center;gap:20px}
-.brand{font:400 30px/1 Knewave,Anton,sans-serif;letter-spacing:-.04em;color:var(--ink);transform:rotate(-4deg);white-space:nowrap}
+.brand{display:inline-flex;align-items:center;gap:3px;font:400 30px/1 Knewave,Anton,sans-serif;letter-spacing:-.04em;color:var(--ink);white-space:nowrap}
+.brand img{width:1.95em;height:auto;object-fit:contain}
+[data-theme=light] :is(.brand,#appDialog,#proposal) img,[data-theme=dark] #showInstall img{filter:invert(1)}
+.brand span{transform:rotate(-4deg)}
 .admin-label,.kicker,.studio-poster small{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
 .admin-label{color:var(--muted);padding-left:22px;border-left:1px solid var(--edge)}
 .to-shop{margin-left:auto;color:var(--ink);font-size:14px}
@@ -265,7 +268,7 @@ body:has(dialog[open]){overflow:hidden}
 .login-copy h1,.heading h1{transform:skew(-6deg);transform-origin:left bottom}
 #showInstall,#appBell{display:flex;align-items:center;justify-content:center;gap:12px}
 #showInstall{width:100%;padding:8px 14px;border-radius:15px;margin-top:20px}
-#showInstall img,#appDialog img{border-radius:22%}
+#showInstall img,#appDialog img{object-fit:contain}
 #showInstall svg{margin-left:auto}
 #appBell{flex:none;background:var(--soft);color:var(--purple);width:44px;padding:0;position:relative}
 #appBell[data-active=true]:after{content:"";width:10px;height:10px;background:var(--good);border:2px solid var(--bg);position:absolute;border-radius:50%;top:1px;right:0}
@@ -287,6 +290,7 @@ body:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:359px){
   .bar:has(#appBell:not([hidden])) .to-shop{display:none}
+  .brand{font-size:21px;gap:5px}
   #appBell{margin-left:auto}
   .login-copy h1{font-size:34px}
 }
@@ -339,7 +343,7 @@ body:has(dialog[open]){overflow:hidden}
 #closePdf{width:44px;font-size:22px;padding:0}
 .pdf-download{background:var(--input);border:1px solid var(--line);color:var(--ink)}
 #proposal{max-width:475px;margin:clamp(22px,8vh,92px) auto;padding:clamp(20px,5vw,34px)}
-#proposal img{border-radius:14px;margin-bottom:16px}
+#proposal img{object-fit:contain;margin-bottom:16px}
 #proposal h1{font:800 clamp(32px,9vw,49px)/1 Barlow,Arial,sans-serif;transform:skewX(-5deg);margin:16px 0 22px}
 #proposal .tax-lines{padding:20px;line-height:1.6}
 #proposal button{width:100%;margin:12px 0;min-height:52px}

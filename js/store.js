@@ -332,7 +332,7 @@ function quotePage() {
   const piece = catalogParams.get('pieza');
   const source = CATALOG.find(p => p.name===piece && (p.category==='lienzo')===canvas);
   const sample = source || (canvas && CATALOG.find(p => p.category==='lienzo'));
-  const photo = sample ? displayPhoto(sample) : canvas ? 'artban-logo.png' : 'angel1.png';
+  const photo = sample ? displayPhoto(sample) : canvas ? 'artban-symbol.png' : 'angel1.png';
   const intro = canvas
     ? 'Elige el tema, las medidas y los colores de tu pintura. Podemos partir de la foto de tu mascota o de una idea propia.'
     : 'Un retrato en 3D, un regalo o una serie para tu evento. Cuéntanos qué te gustaría crear.';

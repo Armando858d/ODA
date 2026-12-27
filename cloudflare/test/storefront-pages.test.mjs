@@ -7,6 +7,18 @@ const root = new URL('../../', import.meta.url);
 const read = file => readFileSync(new URL(file, root), 'utf8');
 const pages = ['index','tienda','personalizados','crear-lienzo','calculadora','envios','proyectos','checkout','pago','compra-segura'];
 
+test('the header, loading screen and quote use the same transparent ARTBAN artwork',()=>{
+  const symbol='assets/images/artban-symbol.png';
+  const png=readFileSync(new URL(symbol,root));
+  assert.equal(png[25],6,'RGBA artwork');
+  for(const file of ['js/nav.js','admin.html','cotizacion.html','js/admin-quote-pdf.js']){
+    assert.ok(read(file).includes(symbol),file);
+  }
+  const nav=read('js/nav.js');
+  assert.match(nav,/class="wordmark"[^>]*>\s*\$\{studioLogo\}/);
+  assert.match(nav,/class="intro-logo">\$\{studioLogo\}/);
+});
+
 test('every storefront page includes local assets and loads navigation before the catalog', () => {
   for (const page of pages) {
     const html = read(page+'.html');

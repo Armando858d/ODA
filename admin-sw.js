@@ -30,7 +30,7 @@ self.addEventListener('push',event=>{
     overview:['Avisos activados','Este dispositivo ya puede recibir avisos del estudio.']
   }[type];
   event.waitUntil(self.registration.showNotification('ARTBAN · '+title,{
-    body,lang:'es-MX',icon:'assets/app/artban-192.png',badge:'assets/app/badge.png',data:{section,ref}
+    body,lang:'es-MX',icon:'assets/app/omega-192.png',badge:'assets/app/omega-badge.png',data:{section,ref}
   }));
 });
 

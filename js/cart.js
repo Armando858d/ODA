@@ -91,7 +91,7 @@
       <div class="cart-items-container">
         ${items.length === 0 ? '<div class="empty-cart">Tu carrito estÃ¡ vacÃ­o</div>' : items.map(item => `
           <div class="cart-item">
-            <img src="assets/images/${item.image}" alt="${item.name}" class="cart-item-image" onerror="this.src='assets/images/logo.png'">
+            <img src="assets/images/${item.image}" alt="${item.name}" class="cart-item-image" onerror="this.src='assets/images/artban-symbol.png'">
             <div class="cart-item-details">
               <h4>${item.name}</h4>
               <p class="cart-item-variant">${item.variant}</p>

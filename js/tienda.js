@@ -111,7 +111,7 @@ function _renderProductsReal(filter) {
 
     card.innerHTML = `
       <div class="product-image-container">
-        <img src="assets/images/${product.image}" alt="${product.name}" class="product-image" loading="lazy" onerror="this.src='assets/images/logo.png'">
+        <img src="assets/images/${product.image}" alt="${product.name}" class="product-image" loading="lazy" onerror="this.src='assets/images/artban-symbol.png'">
         <div class="product-tags">
           ${product.tags.map(t => `<span class="product-tag">${t}</span>`).join('')}
         </div>

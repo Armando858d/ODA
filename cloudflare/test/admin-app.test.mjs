@@ -38,6 +38,8 @@ test('notifications ignore extraneous fields, with a fixed destination per event
   for(const kind of ['requests','sales','test','paid']){
     await emit('push',{data:{json:()=>({kind,customer:'private-data',url:'https://example.org/'})}});
     const note=notifications.at(-1);
+    assert.equal(read(note.icon).readUInt32BE(16),192);
+    assert.equal(read(note.badge).readUInt32BE(16),96);
     assert.doesNotMatch(JSON.stringify(note),/private-data|example.org/);
     await emit('notificationclick',{notification:{...note,close(){}}});
     assert.equal(opened.at(-1),base+'admin.html#'+(kind==='test'?'overview':kind==='paid'?'sales':kind));

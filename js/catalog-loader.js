@@ -18,10 +18,10 @@
   window.ODA_CONTENT = { collections: [], promotions: [] };
   const optimizedImages = new Set(["bebe1.png", "sen1.png", "ven1.png", "mujer1.png", "conejo1.png", "cat-sit.png", "elena1.png", "angel1.png", "jan2.png", "hello1.png", "sofiplano1.png", "elefante1.png", "corazon1.png", "jan1.png", "snoppy.png", "camaraplano1.png"]);
   window.productImage = s => {
-    if(typeof s !== 'string') return 'assets/images/artban-logo.png';
+    if(typeof s !== 'string') return 'assets/images/artban-symbol.png';
     if(optimizedImages.has(s)) return 'assets/optimized/' + s.replace(/\.png$/,'.webp');
     if(/^https:\/\//.test(s) || /^data:image\/(png|jpeg|webp);base64,/.test(s)) return s;
-    return /^[A-Za-z0-9_-]+\.(png|jpe?g|webp)$/.test(s) ? 'assets/images/' + s : 'assets/images/artban-logo.png';
+    return /^[A-Za-z0-9_-]+\.(png|jpe?g|webp)$/.test(s) ? 'assets/images/' + s : 'assets/images/artban-symbol.png';
   };
   try {
     const r = await fetch(window.STORE_CONFIG.apiBase + '/api/content', { signal: AbortSignal.timeout(5000), cache: 'no-store' });
