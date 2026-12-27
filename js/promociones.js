@@ -1,6 +1,37 @@
 'use strict';
-if(page==='index'||page==='tienda'){
- const content=window.ODA_CONTENT||{collections:[],promotions:[]};
- if(content.collections.length){const section=document.createElement('section');section.className='wrap managed-collections';section.innerHTML=`<div class="section-head"><div><span class="eyebrow">UNIVERSOS DEL ESTUDIO</span><h2>COLECCIONES<br>CON IDENTIDAD.</h2></div></div><div class="collection-grid">${content.collections.map(c=>`<a class="collection" href="tienda.html?coleccion=${encodeURIComponent(c.id)}"><img src="${esc(productImage(c.image))}" alt="${esc(c.name)}" loading="lazy"><div><span class="eyebrow">EDICIÓN DEL ESTUDIO</span><h3>${esc(c.name)}</h3><p>${esc(c.description)}</p><span class="text-link">Explorar colección ↗</span></div></a>`).join('')}</div>`;const rollo=document.querySelector('.rollo-grid')?.closest('section');if(page==='index'&&rollo)rollo.before(section);else document.querySelector('main').append(section);}
- if(content.promotions.length){const section=document.createElement('section');section.className='wrap weekly-promos';section.id='promociones';section.innerHTML=`<div class="section-head"><div><span class="eyebrow">POR TIEMPO LIMITADO</span><h2>ALGO ESPECIAL.<br>PARA TU ESPACIO.</h2></div><p>Descuentos que se aplican automáticamente a tus piezas y acabados. Si coinciden ofertas, obtienes la mayor.</p></div><div class="offer-grid">${content.promotions.map(p=>`<article class="offer-card"><span class="offer-percent">−${p.percent}%</span><div><h3>${esc(p.title)}</h3><p>${p.end?'Hasta '+new Date(p.end).toLocaleString('es-MX',{timeZone:'America/Mexico_City'})+' (hora de Ciudad de México)':'Oferta activa por tiempo limitado'}</p><a class="btn lime" href="tienda.html${p.collection?'?coleccion='+encodeURIComponent(p.collection):''}">Explorar piezas ↗</a></div></article>`).join('')}</div>`;const anchor=document.querySelector('main > .wrap');if(anchor)anchor.before(section);else document.querySelector('main').append(section);}
-}
+(()=>{
+  const {collections=[], promotions=[]}=window.ODA_CONTENT;
+  const available = new Set(CATALOG.map(p=>p.collection));
+  function destination(c) {
+    if (available.has(c.id)) return 'tienda.html?coleccion='+encodeURIComponent(c.id);
+    const form = /lienzo|pintura/i.test(c.name) ? 'crear-lienzo' : 'personalizados';
+    return form+'.html?pieza='+encodeURIComponent(c.name);
+  }
+  if(collections.length){
+    const section=document.createElement('section');
+    section.className='wrap managed-collections';
+    section.innerHTML=`
+      <div class="section-head"><h2>Colecciones</h2></div>
+      <div class="grid collections">
+        ${collections.map(c=>`<a class="collection" href="${destination(c)}">
+          <img src="${esc(productImage(c.image))}" alt="" loading="lazy" width="400" height="400">
+          <h3>${esc(c.name)} <span>↗</span></h3>
+          <p>${esc(c.description)}</p>
+          <span class="collection-action">${available.has(c.id)?'Ver piezas':'Pedir cotización'}</span>
+        </a>`).join('')}
+      </div>`;
+    if(page==='index') $('.commissions').after(section);
+    else $('.shop').after(section);
+  }
+  if(promotions.length){
+    const promos=document.createElement('section');
+    promos.id='promociones';
+    promos.className='wrap offers';
+    promos.innerHTML=promotions.map(p=>`
+       <a href="tienda.html${p.collection?'?coleccion='+encodeURIComponent(p.collection):''}">
+         <strong>−${Number(p.percent)}%</strong> ${esc(p.title)}
+         <span>${p.end?'Hasta el '+new Date(p.end).toLocaleString('es-MX',{timeZone:'America/Mexico_City'})+' (hora de CDMX)':'Ver piezas en oferta'} ↗</span>
+       </a>`).join('');
+    (page==='index'?$('.picks'):$('.shop')).before(promos);
+  }
+})();

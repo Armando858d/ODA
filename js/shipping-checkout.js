@@ -13,6 +13,11 @@
  const valid=()=>selected&&selectionKey===key()&&selected.expires_at>Date.now()/1000;
  const original=updateOrderSummary;
  updateOrderSummary=function(){original();if($('#deliveryMethod').value==='shipping'){
+  if(selected && !valid()){
+   selected=null;
+   $('#shippingChoices').replaceChildren();
+   $('#shippingMessage').textContent='Tu selección cambió. Vuelve a cotizar el envío.';
+  }
   $('#orderShipping').textContent=valid()?money(selected.total):'Cotiza para conocer el costo';
   $('#orderTotal').textContent=money(subtotal()+(valid()?selected.total:0))+(valid()?'':' + envío');
  }};
@@ -21,10 +26,11 @@
  $('#deliveryMethod').addEventListener('change',()=>{const shipping=$('#deliveryMethod').value==='shipping';$('#shippingOptions').hidden=!shipping;invalidate()});
  function payload(){const f=new FormData(form);return {items:cart.map(x=>({id:x.id,variant:x.variant,quantity:x.quantity})),customer:Object.fromEntries(['name','email','method','zip','state','city','colony','street','notes','phone','number','state_code'].map(k=>[k,String(f.get(k)||'')]))};}
  $('#quoteShippingButton').onclick=async()=>{
-  if(busy)return;
+  if(busy||!cart.length)return;
   for(const input of form.querySelectorAll('input:not([type=checkbox]),select'))if(!input.disabled&&!input.reportValidity())return;
   busy=true;selected=null;$('#shippingChoices').replaceChildren();const before=key();$('#quoteShippingButton').disabled=true;$('#shippingMessage').textContent='Consultando paqueterías…';
   try{const d=await api('/api/shipping/quotes',{method:'POST',body:JSON.stringify(payload()),signal:AbortSignal.timeout(40000)});if(before!==key())throw Error('Cambiaste la selección. Vuelve a cotizar.');
+   if(!d.quotes?.length)throw Error('No encontramos una tarifa para este destino. Revisa tu domicilio o consulta por WhatsApp.');
    $('#shippingMessage').textContent='Compara servicios. Las tarifas marcadas solo para consulta no se pueden pagar en este modo. '+(d.partial?'Algunas paqueterías no respondieron.':'');
    for(const q of d.quotes){const b=document.createElement('button');b.type='button';b.className='btn full';b.style.marginTop='12px';b.disabled=q.payable===false;b.textContent=`Skydropx · ${q.mode==='test'?'PRUEBA · ':''}${q.payable===false?'SOLO CONSULTA · ':''}${q.description} · ${money(q.total)} MXN · ${q.estimate}${q.drop_off?' · Llevar paquete a sucursal':''}`;b.onclick=()=>{selected=q;selectionKey=key();$('#shippingChoices').querySelectorAll('button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));$('#shippingMessage').textContent='Envío seleccionado: '+q.description;updateOrderSummary()};$('#shippingChoices').append(b)}
   }catch(e){$('#shippingMessage').textContent=e.message}finally{busy=false;$('#quoteShippingButton').disabled=false;updateOrderSummary()}

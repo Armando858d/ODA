@@ -1,0 +1,62 @@
+'use strict';
+const page = (location.pathname.split('/').pop() || 'index.html').replace('.html','');
+const activePage = ['calculadora','crear-lienzo'].includes(page) ? 'personalizados' : page;
+const navigation = [['index','Inicio'],['tienda','Tienda'],['personalizados','Personalizados'],['proyectos','El estudio'],['envios','Envíos']];
+const brand = '<a class="wordmark" href="index.html" aria-label="ARTBAN · ODA Studio, inicio"><b>ARTBAN</b><small>ODA STUDIO</small></a>';
+const heart = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.7 5.6c-2.6-2.6-6.6-2.1-8.7.6C9.8 3.5 6 3 3.3 5.6c-2.1 2.2-2.2 5.7.3 8.2L12 21.5l8.4-7.7c2.5-2.5 2.4-6 .3-8.2Z"/></svg>';
+document.getElementById('header').innerHTML = `
+  <div class="frame nav">
+    ${brand}
+    <nav class="nav-links" id="navLinks" aria-label="Navegación principal">
+      ${navigation.map(([id,label])=>`<a href="${id}.html" ${activePage===id?'aria-current="page"':''}>${label}</a>`).join('')}
+    <a class="mobile-contact" href="${STORE_CONFIG.socials.whatsapp}" target="_blank" rel="noopener">WhatsApp ↗</a></nav>
+    <div class="nav-actions">
+      <a class="icon-button" href="tienda.html?buscar=1" aria-label="Buscar productos"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.3"/><path d="m16 16 5 5"/></svg></a>
+      <a class="icon-button" id="savedLink" href="tienda.html?favoritos=1" aria-label="Mis favoritos">${heart}</a>
+      <button id="cartButton" aria-label="Abrir carrito" disabled>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l1 14H3L4 7Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg>
+        <span class="cart-label">Carrito</span><span id="cartCount">0</span>
+      </button>
+      <button class="icon-button" id="menuButton" aria-expanded="false" aria-controls="navLinks" aria-label="Abrir menú"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
+    </div>
+  </div>`;
+const menuButton = document.getElementById('menuButton');
+const navLinks = document.getElementById('navLinks');
+function setMenu(open) {
+  navLinks.classList.toggle('open',open);
+  menuButton.setAttribute('aria-expanded',String(open));
+  menuButton.setAttribute('aria-label',open?'Cerrar menú':'Abrir menú');
+}
+menuButton.onclick = () => {
+  setMenu(!navLinks.classList.contains('open'));
+  if(navLinks.classList.contains('open')) navLinks.firstElementChild.focus({preventScroll:true});
+};
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && navLinks.classList.contains('open')){setMenu(false); menuButton.focus()}
+});
+document.addEventListener('focusin',event=>{if (!event.target.closest('#header')) setMenu(false)});
+document.addEventListener('click',event=>{if(!menuButton.contains(event.target))setMenu(false)});
+matchMedia('(max-width:900px)').addEventListener('change',()=>setMenu(false));
+
+document.getElementById('footer').innerHTML = `
+  <div class="frame">
+    <div class="footer-top">
+      <div>${brand}<p>Semilla + ODA Studio<br>Aguascalientes, México</p></div>
+      <div><h3>Explora</h3>
+        <a href="tienda.html">Tienda</a>
+        <a href="tienda.html?categoria=lienzo">Lienzos</a>
+        <a href="personalizados.html">Crea tu figura</a>
+        <a href="crear-lienzo.html">Crea tu lienzo</a>
+        <a href="proyectos.html">El estudio</a>
+      </div>
+      <div><h3>Atención</h3>
+        <a href="envios.html">Envíos y entregas</a>
+        <a href="envios.html#preguntas">Preguntas frecuentes</a>
+        <a href="compra-segura.html">Pagos y condiciones</a>
+        <a href="compra-segura.html#privacidad">Privacidad</a>
+        <a href="${STORE_CONFIG.socials.whatsapp}" target="_blank" rel="noopener">WhatsApp ↗</a>
+      </div>
+      <div id="networks"><h3>Síguenos</h3><div data-channels></div></div>
+    </div>
+    <div class="footer-bottom"><span>© ${new Date().getFullYear()} ARTBAN · ODA Studio</span><span>Precios en pesos mexicanos (MXN)</span></div>
+  </div>`;
