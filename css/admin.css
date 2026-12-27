@@ -291,3 +291,37 @@ body:has(dialog[open]){overflow:hidden}
   .login-copy h1{font-size:34px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+/* Cotizaciones y encargos */
+.quote-fields{padding-top:12px;border-top:1px solid var(--line);gap:13px}
+.quote-fields textarea{min-height:72px}
+.quote-preview small{display:block}
+.quote-fields .wide[type=submit],.quote-tools .convert-order{width:100%;min-height:49px}
+.quote-tools .convert-order{margin-top:14px}
+.tax-lines{border:1px solid var(--line);background:var(--input);padding:14px 16px;border-radius:14px;margin:10px 0;font-variant-numeric:tabular-nums}
+.tax-lines div{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
+.tax-lines div+div{margin-top:6px}
+.tax-lines div:last-child{padding-top:8px;border-top:1px dashed var(--edge);font-size:16px;font-weight:750;color:var(--purple)}
+.quote-preview .tax-lines{margin:0}
+.reply,.job-actions{display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.reply p{white-space:pre-line;line-height:1.65;margin:0 0 4px}
+.chat-action{display:flex;align-items:center;justify-content:center;border-radius:26px;background:#156143;color:white;font-size:14px;font-weight:750;line-height:1.3;min-height:48px;text-align:center;padding:10px}
+[data-theme=dark] .chat-action{background:#7cecaf;color:#102418}
+.job-payment{margin:16px 0}
+.job-payment>strong{display:block;font:800 22px/1.1 Barlow,Arial,sans-serif;text-transform:uppercase}
+.job-actions:not(:empty){margin-top:12px}
+#convertDialog{border:1px solid var(--edge);border-radius:22px;padding:24px;max-height:90dvh;width:min(94vw,440px);max-width:100%;background:var(--surface);color:var(--ink)}
+#convertDialog::backdrop{background:#08070abf;backdrop-filter:blur(4px)}
+#convertDialog h2{font:800 32px/1.1 Barlow,sans-serif;text-transform:uppercase;margin:16px 0}
+#convertAmount{display:block;font-size:24px;color:var(--purple)}
+#convertDialog button{width:100%;min-height:48px;margin-top:10px}
+#convertError{color:var(--bad)}
+#convertError:empty{display:none}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes artban-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+ @keyframes artban-stamp{0%{opacity:0;scale:1.12;rotate:-4deg}75%{scale:.98}100%{opacity:1;scale:1;rotate:0deg}}
+ .desk>[data-panel]:not([hidden]),.record[open] .record-body,.job-actions,.reply,.convert-order:not([hidden]){animation:artban-in .23s ease-out}
+ #convertDialog[open],#appDialog[open],.flag.ok,.metric strong{animation:artban-stamp .26s ease-out}
+ button:active,.chat-action:active{scale:.97}
+ button,.chat-action{transition:scale .16s ease-out}
+}

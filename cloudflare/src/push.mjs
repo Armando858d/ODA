@@ -25,7 +25,9 @@ function allowed(endpoint) {
 async function send(env,device,kind,transport) {
   const sub = JSON.parse(device.subscription);
   if (!allowed(sub.endpoint)) return 410;
-  const payload = await buildPushPayload({data:{kind},options:{ttl:kind==='test'?90:21600,urgency:'high'}},sub,keyPair(env));
+  const data = {kind};
+  if(kind==='paid' && /^4RT-[a-f0-9]{32}$/.test(device.event_id))data.reference=device.event_id.slice(-6).toUpperCase();
+  const payload = await buildPushPayload({data,options:{ttl:kind==='test'?90:21600,urgency:'high'}},sub,keyPair(env));
   const result = await transport(sub.endpoint,{...payload,redirect:'manual',signal:AbortSignal.timeout(8000)});
   if (result.body) await result.body.cancel();
   if ([404,410].includes(result.status)) await sql(env,`DELETE FROM ${devices} WHERE id=?`,device.id).run();
@@ -42,15 +44,22 @@ export async function dispatch(env,now=seconds(),transport=fetch) {
     await env.DB.batch([
       sql(env,`INSERT OR IGNORE INTO ${jobs}(device,kind,event_id,created_at)
         SELECT d.id,'sales',o.id,o.created_at FROM ${devices} d JOIN orders o ON o.created_at>d.started
-        WHERE o.created_at>=? AND o.mode='live' AND o.preference_id IS NOT NULL
+        WHERE o.created_at>=? AND o.mode='live' AND (o.preference_id IS NOT NULL OR o.request_key LIKE 'custom:%')
         AND coalesce(json_extract(o.customer,'$.method'),'')!='payment_test'`,since),
       sql(env,`INSERT OR IGNORE INTO ${jobs}(device,kind,event_id,created_at)
         SELECT d.id,'requests',q.id,q.created_at FROM ${devices} d JOIN custom_requests q ON q.created_at>d.started
         WHERE q.created_at>=?`,since),
+      sql(env,`INSERT OR IGNORE INTO ${jobs}(device,kind,event_id,created_at)
+        SELECT d.id,'paid',p.order_id,p.confirmed_at FROM ${devices} d
+        JOIN artban_paid_events p ON p.confirmed_at>=d.started
+        JOIN orders o ON o.id=p.order_id
+        WHERE p.confirmed_at>=? AND o.state='approved' AND o.mode='live'`,since),
       sql(env,`DELETE FROM ${jobs} WHERE created_at<?`,now-90000)
     ]);
     const {results} = await sql(env,`SELECT j.*,d.id,d.subscription FROM ${jobs} j JOIN ${devices} d ON d.id=j.device
-      WHERE finished IS NULL AND available_at<=? AND attempts<7 ORDER BY created_at LIMIT 10`,now).all();
+      WHERE finished IS NULL AND available_at<=? AND attempts<7
+      AND (j.kind!='paid' OR EXISTS(SELECT 1 FROM orders o WHERE o.id=j.event_id AND o.state='approved'))
+      ORDER BY j.created_at,CASE j.kind WHEN 'paid' THEN 1 ELSE 0 END LIMIT 10`,now).all();
     for (const job of results) {
       const ids = [job.device,job.kind,job.event_id];
       const claim = await sql(env,`UPDATE ${jobs} SET attempts=attempts+1, available_at=?

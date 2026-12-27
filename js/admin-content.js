@@ -52,9 +52,9 @@ window.createContentManager=function(api,say,reloadInventory){
       const state=isPromo?(!row.active?'Pausada':Date.parse(row.start)>Date.now()?'Programada':Date.parse(row.end)<=Date.now()?'Finalizada':'Activa'):row.active===false?'Oculto':'Visible';
       info.append(el('strong',row.name||row.title),el('small',state+(row.featured?' · Destacado':'')));
       if(productSection()){
-        const prices=(row.variants||[]).map(v=>row.price+v.mod);
+        const prices=(row.variants||[]).map(v=>window.artbanSales.total(Math.round(row.price*100)+Math.round(v.mod*100))/100);
         const min=Math.min(...prices);
-        info.append(el('b',fixed?(prices.some(n=>n!==min)?'Desde ':'')+money(min)+' MXN':'Por cotización'));
+        info.append(el('b',fixed?(prices.some(n=>n!==min)?'Desde ':'')+money(min)+' con IVA':'Por cotización'));
       }
       const controls=el('div',undefined,'row-actions'),button=el('button','Editar','minor');
       button.setAttribute('aria-label','Editar '+(row.name||row.title));button.onclick=()=>edit(row);
@@ -168,7 +168,7 @@ window.createContentManager=function(api,say,reloadInventory){
       field('category','Categoría','select',canvas?'lienzo':x.category||'figura',canvas?[['lienzo','Lienzos']]:[['figura','Figuras'],['art-toy','Figuras de diseño'],['custom','Personalizados']]);
       field('collection','Colección','select',x.collection||'',[['','Sin colección'],...collections]);
       field('type','Forma de venta','select',x.type||'fixed',[['fixed','Precio fijo'],['custom','Por cotización']]);
-      const price=field('price','Precio base (MXN)','number',x.price??'');
+      const price=field('price','Precio base sin IVA (MXN)','number',x.price??'');
       price.min=1;price.max=1000000;
       const block=el('div',undefined,'finishes wide');
       const plus=el('button','＋ Añadir acabado','minor');
@@ -176,13 +176,14 @@ window.createContentManager=function(api,say,reloadInventory){
       const updateTotals=()=>{
         for(const line of variants.children){
           const extra=line.querySelector('input[type=number]');
-          extra.nextElementSibling.textContent='Total '+money(Number(price.value)+Number(extra.value));
+          const base=Math.round(Number(price.value)*100)+Math.round(Number(extra.value)*100);
+          extra.nextElementSibling.textContent='Con IVA '+money(window.artbanSales.total(base)/100);
         }
         plus.disabled=variants.childElementCount>=8;
       };
       function addVariant(v={},saved=false){
         const line=el('div',undefined,'finish');
-        const label=el('label','Acabado'),title=el('input'),surcharge=el('label','Adicional (MXN)'),extra=el('input');
+        const label=el('label','Acabado'),title=el('input'),surcharge=el('label','Adicional sin IVA'),extra=el('input');
         title.maxLength=80;title.value=v.name||'';title.placeholder='Ej. Pintado';
         extra.type='number';extra.min='0';extra.max='1000000';extra.step='.01';extra.inputMode='decimal';extra.value=v.mod||0;
         title.required=extra.required=true;
@@ -197,7 +198,7 @@ window.createContentManager=function(api,say,reloadInventory){
       else addVariant({name:'Estándar'});
       plus.onclick=()=>{addVariant();dirty=true;variants.lastChild.querySelector('input').focus()};
       variants.oninput=price.oninput=updateTotals;
-      block.append(el('h3',canvas?'Tamaños y acabados':'Acabados'),variants,plus,el('p','Cada acabado mantiene su posición en inventario. Los nuevos empiezan con cero unidades. Los totales se muestran antes de promociones.'));
+      block.append(el('h3',canvas?'Tamaños y acabados':'Acabados'),variants,plus,el('p','Cada acabado mantiene su posición en inventario. Los nuevos empiezan con cero unidades. Los totales incluyen 16 % de IVA antes de promociones.'));
       grid.append(block);
       fields.type.onchange=()=>{
         const custom=fields.type.value==='custom';

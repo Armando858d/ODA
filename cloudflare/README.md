@@ -86,3 +86,13 @@ El límite de solicitudes incluido es por instancia del Worker, no una cuota glo
 ## Pruebas
 
 `node --test test/*.test.mjs`: precios del servidor, datos inválidos, rollback, idempotencia, concurrencia, falta de stock, respuesta incierta, validación de pago, reembolsos, notificación adelantada, firmas, consulta protegida y CORS. SQLite ejecuta el SQL real de las migraciones con un adaptador del contrato transaccional de D1. La migración remota y el endpoint de salud se verifican separadamente.
+
+## IVA y pedidos personalizados
+
+En Productos captura el precio base y el adicional sin IVA. El catálogo aplica las promociones y suma el 16 % por pieza con acabado. Los importes se redondean a centavos por unidad. La tarifa de paquetería se suma tal como llega del proveedor. El servidor compara el importe de las piezas con lo que vio el comprador antes de reservar existencias.
+
+En Cotizaciones ingresa la base del encargo completo y guarda para compartir la respuesta por WhatsApp. Si el cliente acepta, toca **Convertir en pedido** y confirma. Desde Pedidos puedes generar un enlace de Mercado Pago por el total acordado, vigente siete días. Acuerda la entrega por separado. Crear el pedido no reserva piezas de catálogo. Los mensajes se revisan y envían desde WhatsApp.
+
+La migración `0009_artban_sales.sql` conserva las cotizaciones anteriores sin recalcular sus importes. Cada aprobación verificada genera un registro único por pedido para el servicio de avisos. Los pagos de prueba quedan excluidos. Abre de nuevo la app después de actualizar para cargar el receptor de avisos.
+
+Para publicar una nueva versión de pagos conservando la configuración activa, usa `pnpm exec wrangler versions upload --config wrangler.live.jsonc --keep-vars` y comprueba la configuración y el catálogo en la vista previa antes de activar la versión. El archivo `wrangler.jsonc` contiene valores iniciales diferentes de producción.

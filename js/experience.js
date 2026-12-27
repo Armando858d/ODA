@@ -24,7 +24,7 @@ if(page==='checkout'&&$('#checkoutForm')){
  let lastPayload='',requestKey='';
  $('#mpPay').onclick=async()=>{
   if($('#deliveryMethod').value==='local'){syncLocalDelivery();return;}if(!form.reportValidity()||!cart.length||!customerPaymentsReady())return;
-  const f=new FormData(form);const payload={items:cart.map(x=>({id:x.id,variant:x.variant,quantity:x.quantity})),customer:{name:f.get('name'),email:f.get('email'),method:f.get('method'),zip:f.get('zip')||'',state:f.get('state')||'',city:f.get('city')||'',colony:f.get('colony')||'',street:f.get('street')||'',notes:f.get('notes')||''}};
+  const f=new FormData(form);const payload={expected_items_cents:itemCents(),items:cart.map(x=>({id:x.id,variant:x.variant,quantity:x.quantity})),customer:{name:f.get('name'),email:f.get('email'),method:f.get('method'),zip:f.get('zip')||'',state:f.get('state')||'',city:f.get('city')||'',colony:f.get('colony')||'',street:f.get('street')||'',notes:f.get('notes')||''}};
   if(window.prepareShippingPayment&&!window.prepareShippingPayment(payload))return;
   const encoded=JSON.stringify(payload);if(encoded!==lastPayload){requestKey=crypto.randomUUID();lastPayload=encoded}
   const button=$('#mpPay');button.disabled=true;$('#mpState').classList.remove('payment-error');button.textContent='VALIDANDO TU PEDIDO…';button.classList.add('is-processing');$('#mpState').innerHTML=paymentMotionMarkup('pending')+'<p>Revisando precios y disponibilidad. No cierres esta ventana.</p>';

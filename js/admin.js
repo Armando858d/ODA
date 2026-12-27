@@ -81,7 +81,7 @@
   const pending=['created','creating','pending','in_process','pending_payment','awaiting_payment','reserved'].includes(x.state);
   const row=el('details');row.className='record order';
   row.dataset.id=x.id;
-  row.dataset.groups=test?'test':[needsReview?'review':'',paid?'approved':'',pending?'pending':'',ship&&!label&&!needsReview?'ready':'',label?'shipped':''].join(' ');
+  row.dataset.groups=test?'test':[x.customer.method==='custom'?'custom':'',needsReview?'review':'',paid?'approved':'',pending?'pending':'',ship&&!label&&!needsReview?'ready':'',label?'shipped':''].join(' ');
   const head=el('summary'),title=el('div'),amount=el('div');
   title.className='summary-copy';amount.className='order-amount';
   const state=el('span',test?'Prueba':needsReview?'Revisar':label?'Con guía':states[x.state]||x.state);
@@ -104,7 +104,14 @@
     if(customer.phone)d.append(el('p','Teléfono '+customer.phone));
   }else if(customer.method==='pickup')d.append(el('p','Recolección en estudio'));
   if(customer.notes)d.append(el('p',customer.notes));
-  d.append(el('p','Piezas '+money((x.total_cents-x.shipping_cents)/100)+' · Envío '+money(x.shipping_cents/100)+' MXN'));
+  if(customer.method==='custom')d.append(window.artbanSales.orderBox(x));
+  else {
+    if(x.items.every(item=>Number.isSafeInteger(item.base_cents))){
+      const base=x.items.reduce((sum,item)=>sum+item.base_cents*item.quantity,0);
+      d.append(window.artbanSales.breakdown(base,x.total_cents-x.shipping_cents));
+    }
+    d.append(el('p','Piezas '+money((x.total_cents-x.shipping_cents)/100)+' · Envío '+money(x.shipping_cents/100)+' MXN'));
+  }
   const checkPayment=el('button','Actualizar pago');d.append(checkPayment);checkPayment.onclick=async()=>{checkPayment.disabled=true;try{const p=await api('orders/'+x.id+'/payment',{});say('Estado del pago: '+(states[p.status]||p.status));await load(false);window.odaAdmin.reopenOrder(x.id)}catch(e){say(e.message);checkPayment.disabled=false}};if(x.state==='approved'&&!x.fulfillment_hold&&!x.inventory_released&&x.customer.method==='shipping'){
  if(x.shipping_issue==='quote_only')d.append(el('p','PDF no generado: Envia.com solo permitió cotizar este servicio de prueba y no creó una guía. No repitas esa compra.'));if(x.labels?.length)showLabels({labels:x.labels},d);else if(!x.shipping_issue){const b=el('button','Consultar guía y precio');d.append(b);b.onclick=async()=>{b.disabled=true;try{const r=await api('orders/'+x.id+'/rate',{});if(r.state==='ready'){showLabels(r,d);return;}const buy=el('button',`Comprar guía por $${r.total.toFixed(2)} MXN`);d.append(el('p',r.description+' / '+r.estimate),buy);buy.onclick=async()=>{if(!confirm(`Comprar esta guía por $${r.total.toFixed(2)} MXN con tu saldo de Skydropx? La paquetería puede aplicar ajustes por peso o medidas incorrectas.`))return;buy.disabled=true;try{const result=await api('orders/'+x.id+'/label',{expected_cents:r.total_cents});showLabels(result,d);say('Guía generada. Descarga el PDF para imprimir.')}catch(e){say(e.message)}}}catch(e){say(e.message);b.disabled=false}};
  }}row.append(head,d);$('orders').append(row)}

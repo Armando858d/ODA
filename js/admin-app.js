@@ -137,9 +137,21 @@
     dialog.close();
   });
 
+  let paymentRef=location.hash.match(/^#sales\/([0-9A-F]{6})$/)?.[1];
+  if(paymentRef)history.replaceState(null,'','#sales');
+  window.addEventListener('oda-admin-logout',()=>{paymentRef=null});
+  window.addEventListener('oda-admin-data',()=>{
+    if(!paymentRef)return;
+    const ref=paymentRef;paymentRef=null;
+    const row=[...$('orders').children].find(r=>r.dataset.id.slice(-6).toUpperCase()===ref);
+    if(row)requestAnimationFrame(()=>{if(row.isConnected)window.odaAdmin.reopenOrder(row.dataset.id)});
+    else $('orderFilter').value='approved';
+    $('orderFilter').dispatchEvent(new Event('change'));
+  });
   navigator.serviceWorker?.addEventListener('message',({data})=>{
     if(data?.action!=='open-section'||!['sales','requests','overview'].includes(data.target))return;
     const target=data.target;
+    paymentRef=target==='sales'&&/^[A-F0-9]{6}$/.test(data.ref)?data.ref:null;
     if(!loggedIn){location.hash=target;return}
     if(dialog.open)dialog.close();
     if(window.odaAdmin.unsaved()||document.querySelector('dialog[open]')){

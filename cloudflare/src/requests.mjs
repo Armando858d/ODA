@@ -1,3 +1,4 @@
+import {listQuotes,saveQuote} from './quote-orders.mjs';
 import {APIError} from './errors.mjs';
 const stmt=(e,s,...a)=>e.DB.prepare(s).bind(...a);
 const defaults={mercadolibre:'',amazon:'',tiktok:'https://www.tiktok.com/@artb4nn'};
@@ -17,10 +18,7 @@ export async function createRequest(b,key,e){
 }
 export async function requestAdmin(path,method,b,e){
  if(path==='/api/admin/marketplaces'){if(method==='GET')return marketplaces(e);if(method==='POST')return saveMarketplaces(b,e);}
- if(path==='/api/admin/requests'&&method==='GET')return {requests:(await stmt(e,'SELECT * FROM custom_requests ORDER BY created_at DESC LIMIT 100').all()).results.map(({request_key,fingerprint,...r})=>r)};
- if(path==='/api/admin/requests'&&method==='POST'){
-  if(!['new','reviewing','quoted','closed'].includes(b?.status)||typeof b.id!=='string'||typeof b.internal_notes!=='string'||b.internal_notes.length>2000||(b.quote_cents!==null&&(!Number.isSafeInteger(b.quote_cents)||b.quote_cents<0||b.quote_cents>100000000)))throw new APIError(400,'Revisa el estado, importe y notas.');
-  const r=await stmt(e,'UPDATE custom_requests SET status=?,quote_cents=?,internal_notes=? WHERE id=?',b.status,b.quote_cents,b.internal_notes,b.id).run();if(!r.meta.changes)throw new APIError(404,'Solicitud no encontrada.');return {saved:true};
- }
+ if(path==='/api/admin/requests'&&method==='GET')return listQuotes(e);
+ if(path==='/api/admin/requests'&&method==='POST')return saveQuote(e,b);
  throw new APIError(404,'Ruta no encontrada.');
 }

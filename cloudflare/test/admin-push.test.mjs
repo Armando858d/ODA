@@ -12,7 +12,8 @@ function pair() {
 }
 function fixture() {
   const db=new DatabaseSync(':memory:');
-  db.exec('CREATE TABLE orders(id TEXT PRIMARY KEY,mode TEXT,customer TEXT,preference_id TEXT,created_at INTEGER); CREATE TABLE custom_requests(id TEXT PRIMARY KEY,created_at INTEGER);');
+  db.exec('CREATE TABLE orders(id TEXT PRIMARY KEY,mode TEXT,customer TEXT,preference_id TEXT,created_at INTEGER,request_key TEXT,state TEXT);CREATE TABLE payments(order_id TEXT,status TEXT); CREATE TABLE custom_requests(id TEXT PRIMARY KEY,created_at INTEGER);');
+  db.exec(readFileSync(new URL('../migrations/0009_artban_sales.sql',import.meta.url),'utf8'));
   db.exec(readFileSync(new URL('../push-schema.sql',import.meta.url),'utf8'));
   function prepare(sql,...params) {
     const st=db.prepare(sql);
@@ -47,7 +48,7 @@ test('alerts once for a real checkout and a quote, skips tests, older records an
   assert.equal((await call('subscribe')).status,200);
   const t=db.prepare('SELECT started FROM artban_push_devices').get().started+2;
   db.prepare('INSERT INTO custom_requests VALUES(?,?),(?,?)').run('old',t-30,'new',t);
-  const add=db.prepare('INSERT INTO orders VALUES(?,?,?,?,?)');
+  const add=db.prepare('INSERT INTO orders(id,mode,customer,preference_id,created_at) VALUES(?,?,?,?,?)');
   add.run('1','live','{}','ok',t);
   add.run('2','test','{}','ok',t);
   add.run('3','live','{"method":"payment_test"}','ok',t);
@@ -82,4 +83,25 @@ test('retry after failure, remove expired devices and pending deliveries',async(
   assert.equal(attempts,2);
   assert.equal(db.prepare('SELECT count(*) n FROM artban_push_devices').get().n,0);
   assert.equal(db.prepare('SELECT count(*) n FROM artban_push_jobs').get().n,0);
+});
+
+test('a verified payment on an old order sends one new alert, excluding fixtures, failed orders and refunds',async()=>{
+  const {env,db,call}=fixture();
+  await call('subscribe');
+  db.exec("UPDATE artban_push_devices SET started=unixepoch()-10");
+  const add=db.prepare("INSERT INTO orders(id,mode,customer,created_at,state) VALUES(?,?,?,unixepoch()-90000,'pending')");
+  for (const id of ['real','refunded','sandbox','coupon','unconfirmed']){
+    add.run(id,id==='sandbox'?'test':'live',JSON.stringify({method:id==='coupon'?'payment_test':'shipping'}));
+    if(id!=='unconfirmed')db.prepare("INSERT INTO payments VALUES(?,'approved')").run(id);
+    db.prepare("UPDATE orders SET state='approved' WHERE id=?").run(id);
+  }
+  db.exec("UPDATE orders SET state='refunded' WHERE id='refunded'");
+  let sent=0;
+  const transport=async()=>{sent++;return new Response(null,{status:201})};
+  const t=Math.floor(Date.now()/1000);
+  await dispatch(env,t,transport);
+  db.exec("UPDATE orders SET state='approved' WHERE id='real'");
+  await dispatch(env,t+65,transport);
+  assert.equal(sent,1);
+  assert.deepEqual([...db.prepare('SELECT kind,event_id FROM artban_push_jobs').all()].map(r=>[r.kind,r.event_id]),[['paid','real']]);
 });

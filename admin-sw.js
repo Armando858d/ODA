@@ -18,16 +18,19 @@ self.addEventListener('fetch',event=>{
 });
 
 self.addEventListener('push',event=>{
-  let kind;
-  try { kind=event.data?.json()?.kind; } catch {}
-  const section=kind==='sales'||kind==='requests'?kind:'overview';
+  let kind,reference;
+  try { ({kind,reference}=event.data?.json()||{}); } catch {}
+  const ref=kind==='paid'&&/^[A-F0-9]{6}$/.test(reference)?reference:'';
+  const type=['sales','requests','paid'].includes(kind)?kind:'overview';
+  const section=type==='paid'?'sales':type;
   const [title,body]={
+    paid:['Pago confirmado'+(ref?' · #'+ref:''),'Mercado Pago aprobó el pago. Toca para revisar el pedido.'],
     sales:['Nuevo pedido','Revisa el estado del pago antes de preparar la pieza.'],
     requests:['Nueva cotización','Alguien pidió una cotización. Abre el panel para responder.'],
     overview:['Avisos activados','Este dispositivo ya puede recibir avisos del estudio.']
-  }[section];
+  }[type];
   event.waitUntil(self.registration.showNotification('ARTBAN · '+title,{
-    body,lang:'es-MX',icon:'assets/app/artban-192.png',badge:'assets/app/badge.png',data:{section}
+    body,lang:'es-MX',icon:'assets/app/artban-192.png',badge:'assets/app/badge.png',data:{section,ref}
   }));
 });
 
@@ -35,14 +38,15 @@ self.addEventListener('notificationclick',event=>{
   event.notification.close();
   const section=event.notification.data?.section;
   const target=['sales','requests'].includes(section)?section:'overview';
+  const ref=target==='sales'&&/^[A-F0-9]{6}$/.test(event.notification.data?.ref)?event.notification.data.ref:'';
   event.waitUntil((async()=>{
     const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
     const found=windows.find(c=>c.url.split(/[?#]/)[0]===panel.href);
     if(found){
       await found.focus();
-      found.postMessage({action:'open-section',target});
+      found.postMessage({action:'open-section',target,ref});
     } else {
-      await self.clients.openWindow(panel.href+'#'+target);
+      await self.clients.openWindow(panel.href+'#'+target+(ref?'/'+ref:''));
     }
   })());
 });

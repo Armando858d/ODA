@@ -18,7 +18,7 @@ test('payment diagnostic distinguishes sandbox accounts without disclosing crede
 
 // SQLite runs the actual migration/trigger SQL; this adapter follows D1's atomic batch contract.
 class D1 {
- constructor(){this.sql=new DatabaseSync(':memory:');this.sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_orders.sql','0002_catalog.sql','0003_shipping.sql','0004_operations.sql','0006_requests.sql'])this.sql.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));}
+ constructor(){this.sql=new DatabaseSync(':memory:');this.sql.exec('PRAGMA foreign_keys=ON');for(const f of ['0001_orders.sql','0002_catalog.sql','0003_shipping.sql','0004_operations.sql','0006_requests.sql','0009_artban_sales.sql'])this.sql.exec(readFileSync(new URL('../migrations/'+f,import.meta.url),'utf8'));}
  prepare(sql){const db=this;return {bind(...args){return {sql,args,async first(){return db.sql.prepare(sql).get(...args)||null},async all(){return {results:db.sql.prepare(sql).all(...args)}},async run(){return {meta:db.sql.prepare(sql).run(...args)}}}}};}
  async batch(statements){this.sql.exec('BEGIN IMMEDIATE');try{const r=statements.map(s=>({meta:this.sql.prepare(s.sql).run(...s.args)}));this.sql.exec('COMMIT');return r}catch(e){this.sql.exec('ROLLBACK');throw e}}
 }
@@ -130,7 +130,7 @@ test('private live checkout keeps public payments closed and requires explicit c
  e.MP_MODE='test';assert.equal((await call({...body(),confirm_real_payment:true})).status,409);e.MP_MODE='live';
  e.PICKUP_CONFIRMED='false';assert.equal((await call({...body(),confirm_real_payment:true})).status,409);e.PICKUP_CONFIRMED='true';
  await mock(async()=>Response.json({id:'live-pref',init_point:'https://www.mercadopago.com.mx/checkout/v1/redirect?pref_id=live'}),async()=>{
-  const result=await call({...body(),confirm_real_payment:true});assert.equal(result.status,200);assert.equal((await result.json()).total,850);
+  const result=await call({...body(),confirm_real_payment:true});assert.equal(result.status,200);assert.equal((await result.json()).total,986);
  });
  assert.equal(config(e).enabled,false);assert.equal(getStock(e),2);
 });
@@ -204,7 +204,7 @@ test('scheduled collection offers use strongest discount and expire precisely',(
 });
 test('public content and server checkout share current product prices',async()=>{
  const e=env(),c=await getContent(e);c.products[0].price=200;c.promotions=[{id:'offer',title:'Semana especial',active:true,percent:25,collection:'',start:'',end:''}];await saveContent(e,c);
- const response=await worker.fetch(new Request('https://oda.example.com/api/content'),e);assert.equal(response.status,200);const d=await response.json();assert.equal(d.products[0].price,150);assert.equal(validate(body(),{...e,catalog:d.products}).total,15000);
+ const response=await worker.fetch(new Request('https://oda.example.com/api/content'),e);assert.equal(response.status,200);const d=await response.json();assert.equal(d.products[0].price,174);assert.equal(validate(body(),{...e,catalog:d.products}).total,17400);
 });
 test('catalog rejects HTML, executable images, invalid dates and discounts',async()=>{
  const e=env(),c=await getContent(e);c.products[0].image='javascript:alert(1)';assert.throws(()=>validateContent(c));c.products[0].image='ven1.png';c.products[0].name='<script>';assert.throws(()=>validateContent(c));c.products[0].name='Pieza';c.promotions=[{id:'bad',title:'Oferta',active:true,percent:101}];assert.throws(()=>validateContent(c));c.promotions[0].percent=10;c.promotions[0].start='tomorrow';assert.throws(()=>validateContent(c));
@@ -341,8 +341,8 @@ test('personalized requests are idempotent and admin tracking persists',async()=
  const e=env(),key=crypto.randomUUID(),b={name:'QA',email:'qa@example.com',phone:'',piece:'Figura',quantity:1,size:'10 cm',details:'Prueba',website:''};
  const a=await createRequest(b,key,e),again=await createRequest(b,key,e);assert.equal(a.id,again.id);
  await assert.rejects(createRequest({...b,quantity:2},key,e),{status:409});
- await requestAdmin('/api/admin/requests','POST',{id:a.id,status:'quoted',quote_cents:15000,internal_notes:'Revisado'},e);
- const rows=await requestAdmin('/api/admin/requests','GET',null,e);assert.equal(rows.requests.length,1);assert.equal(rows.requests[0].quote_cents,15000);assert.equal(rows.requests[0].request_key,undefined);
+ await requestAdmin('/api/admin/requests','POST',{id:a.id,status:'quoted',base_cents:15000,quote_cents:17400,internal_notes:'Revisado'},e);
+ const rows=await requestAdmin('/api/admin/requests','GET',null,e);assert.equal(rows.requests.length,1);assert.equal(rows.requests[0].quote_cents,17400);assert.equal(rows.requests[0].request_key,undefined);
  await assert.rejects(createRequest({...b,email:'bad'},crypto.randomUUID(),e),{status:400});
 });
 test('marketplace links permit only official HTTPS hosts',async()=>{
@@ -406,4 +406,72 @@ test('one-peso live payment must match amount and status identifies diagnostic o
 
 test('catalog preserves independent home and carousel selections',async()=>{
  const {validateContent}=await import('../src/content.mjs');const {getContent}=await import('../src/content.mjs');const content=await getContent(env());content.products[0].carousel=true;content.products[0].featured=false;const result=validateContent(content);assert.equal(result.products[0].carousel,true);assert.equal(result.products[0].featured,false);assert.equal(result.products[1].carousel,false);
+});
+
+test('IVA shown in the catalog matches the checkout after a discount, finish and quantity, ignoring a stale browser price',async()=>{
+ const e=env();stock(e);
+ const raw=await getContent(e),p=raw.products.find(p=>p.id==='venom-001');
+ p.price=100;p.variants[0].mod=10;
+ raw.promotions=[{active:true,title:'Promo',percent:10}];
+ e.DB.sql.prepare("INSERT OR REPLACE INTO store_settings(key,value) VALUES('content',?)").run(JSON.stringify(raw));
+ const catalog=await (await worker.fetch(new Request(e.API_URL+'/api/content'),e)).json();
+ const row=catalog.products.find(r=>r.id===p.id);
+ assert.equal(row.price,104.4);
+ assert.equal(row.variants[0].base_cents,9900);
+ const b=body();b.items[0].quantity=2;
+ const send=()=>worker.fetch(new Request(e.API_URL+'/api/checkout',{method:'POST',headers:{Origin:new URL(e.SITE_URL).origin,'Content-Type':'application/json','Idempotency-Key':crypto.randomUUID()},body:JSON.stringify(b)}),e);
+ b.expected_items_cents=19800;
+ assert.equal((await send()).status,409);
+ assert.equal(getStock(e),3);
+ b.expected_items_cents=22968;
+ await mock(async(u,o)=>{assert.equal(JSON.parse(o.body).items[0].unit_price,114.84);return preference()},async()=>{
+   const result=await send();assert.equal(result.status,200);assert.equal((await result.json()).total,229.68);
+ });
+ assert.equal(getStock(e),1);
+});
+
+test('accepted job becomes a single order and a single payment link for the full IVA-inclusive amount',async()=>{
+ const e={...env(),ADMIN_TOKEN:'t'.repeat(40)};
+ const b={name:'Client',email:'qa@example.com',phone:'4490000000',piece:'Pintura',quantity:4,size:'50 cm',details:'Azul',website:''};
+ const {id}=await createRequest(b,crypto.randomUUID(),e);
+ const call=async (path,data,authorized=true)=>worker.fetch(new Request(e.API_URL+'/api/admin/'+path,{method:'POST',headers:{Origin:new URL(e.SITE_URL).origin,Authorization:authorized?'Bearer '+e.ADMIN_TOKEN:'','Content-Type':'application/json'},body:JSON.stringify(data)}),e);
+ const payload={id,confirm:true,quote_cents:11600},quote={id,status:'quoted',base_cents:10000,quote_cents:11600,internal_notes:'Confidencial'};
+ assert.equal((await call('requests/order',payload,false)).status,401);
+ assert.equal((await call('requests/order',payload)).status,409);
+ assert.equal((await call('requests',{...quote,quote_cents:10000})).status,400);
+ assert.equal((await call('requests',quote)).status,200);
+ assert.equal((await call('requests/order',{...payload,quote_cents:1})).status,409);
+ const first=await (await call('requests/order',payload)).json();
+ const again=await (await call('requests/order',payload)).json();
+ assert.equal(first.total_cents,11600);assert.equal(first.order_id,again.order_id);
+ assert.equal((await call('requests',quote)).status,409);
+ const saved=e.DB.sql.prepare('SELECT * FROM orders').all();
+ assert.equal(saved.length,1);assert.equal(saved[0].state,'pending_payment');
+ assert.equal(JSON.parse(saved[0].items)[0].iva_cents,1600);
+ assert.doesNotMatch(JSON.stringify(saved),/Confidencial/);
+ assert.equal(e.DB.sql.prepare('SELECT count(*) n FROM order_items').get().n,0);
+ const path='orders/'+first.order_id+'/link';
+ let links=0;
+ await mock(async (url,init)=>{
+  const body=JSON.parse(init.body);links++;
+  assert.equal(body.items[0].unit_price,116);assert.equal(body.items[0].quantity,1);
+  assert.equal(body.external_reference,first.order_id);assert.doesNotMatch(init.body,/Confidencial/);
+  return preference();
+ },async()=>{
+   assert.equal((await call(path,{})).status,200);
+   assert.equal((await call(path,{})).status,200);
+ });
+ assert.equal(links,1);
+ await applyPayment({...payment(first.order_id),transaction_amount:116},e);
+ assert.equal(e.DB.sql.prepare('SELECT state FROM orders').get().state,'approved');
+ assert.equal((await call(path,{})).status,409);
+});
+
+test('existing quoted totals remain unchanged when editing notes',async()=>{
+ const e=env(),b={name:'Client',email:'qa@example.com',phone:'',piece:'Pintura',quantity:1,size:'50 cm',details:'Azul'};
+ const {id}=await createRequest(b,crypto.randomUUID(),e);
+ e.DB.sql.prepare("UPDATE custom_requests SET status='quoted',quote_cents=10000 WHERE id=?").run(id);
+ await requestAdmin('/api/admin/requests','POST',{id,status:'quoted',base_cents:null,quote_cents:10000,internal_notes:'OK'},e);
+ const r=(await requestAdmin('/api/admin/requests','GET',null,e)).requests[0];
+ assert.equal(r.quote_cents,10000);assert.equal(r.base_cents,null);
 });

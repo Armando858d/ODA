@@ -94,6 +94,7 @@
    if(!ref)return;
    const row=[...$(sales?'orders':'requestsList').children].find(row=>row.dataset.id===ref);
    if(row){row.open=true;row.scrollIntoView({block:'start'})}
+   else if(sales)say('Este pedido está fuera de los 50 más recientes.');
  }
  window.odaAdmin.reopenOrder=ref=>reveal('sales',ref);
  function summaryLink(title,copy,tag,action){
@@ -138,49 +139,26 @@
    const contact=el('div',undefined,'contacts'),mail=el('a','Correo ↗');
    mail.href='mailto:'+encodeURIComponent(r.email)+'?subject='+encodeURIComponent('Cotización ARTBAN '+r.id);
    contact.append(mail);
-   const digits=(r.phone||'').replace(/\D/g,'');
-   if(digits.length>=10&&digits.length<=15){
-     const wa=el('a','WhatsApp ↗');wa.href='https://wa.me/'+(digits.length===10?'52':'')+digits;
-     wa.target='_blank';wa.rel='noopener noreferrer';contact.append(wa);
-   }
-   const form=el('form',undefined,'grid'),status=el('select'),price=el('input'),notes=el('textarea');
-   for(const [id,label] of Object.entries(statuses))status.append(new Option(label,id));
-   status.name='status';status.value=r.status;price.type='number';price.min='0';price.max='1000000';price.step='.01';
-   price.name='price';price.inputMode='decimal';price.value=r.quote_cents==null?'':r.quote_cents/100;
-   notes.name='notes';notes.maxLength=2000;notes.value=r.internal_notes||'';
-   for(const [label,control] of [['Estado',status],['Total en MXN',price],['Notas internas',notes]]){
-     const l=el('label',label);l.append(control);form.append(l);
-   }
-   const save=el('button','Guardar seguimiento');form.append(save);
-   const reply=el('div',undefined,'reply');
-   const draft=el('p'),copy=el('button','Copiar respuesta','minor');
-   copy.type='button';
-   copy.onclick=async()=>{
-     try{await navigator.clipboard.writeText(draft.textContent);say('Respuesta copiada. Puedes pegarla en correo o WhatsApp.')}
-     catch{say('Selecciona y copia el texto de la respuesta.')}
-   };
-   reply.append(el('strong','Borrador para el cliente'),draft,copy);
    function paint(){
-     badge.className='flag '+colors[r.status];badge.textContent=statuses[r.status];
-     card.dataset.groups=r.status+(['new','reviewing'].includes(r.status)?' open':'');
-     reply.hidden=r.quote_cents==null;
-     draft.textContent=reply.hidden?'':'Hola, '+r.name+'. Te compartimos la cotización de ARTBAN para '+r.quantity+' × '+r.piece+' ('+r.size+'). El total es de '+money(r.quote_cents/100)+' MXN. Tu referencia es '+r.id+'. ¿Te gustaría que revisemos los detalles de entrega?';
+     badge.className='flag '+(r.order_id?'ok':colors[r.status]);
+     badge.textContent=r.order_id?'Con pedido':statuses[r.status];
+     card.dataset.groups=r.status+(['new','reviewing'].includes(r.status)?' open':'')+(r.order_id?' converted':'');
    }
    paint();
-   form.oninput=()=>{reply.hidden=true};
-   form.onsubmit=async e=>{
-     e.preventDefault();save.disabled=true;
-     const generation=session;
-     const payload={id:r.id,status:status.value,quote_cents:price.value===''?null:Math.round(Number(price.value)*100),internal_notes:notes.value};
+   const tools=window.artbanSales.editor(r,(form,ok)=>{
+     if(!ok){dirty.add(form);return}
+     dirty.delete(form);paint();filterQuotes();dashboard();
+     if(card.hidden)reveal('requests',r.id);
+   },async id=>{
+     r.order_id=id;r.status='closed';paint();dashboard();
+     tools.replaceWith(window.artbanSales.editor(r));
      try{
-       await api('requests',payload);
-       if(generation!==session)return;
-       Object.assign(r,payload);paint();filterQuotes();dashboard();
-       say('Seguimiento guardado. El cliente no ha recibido ningún mensaje.');
-     }catch(error){if(generation===session){dirty.add(form);say(error.message)}}finally{save.disabled=false}
-   };
-   body.append(el('small',r.id),el('h3',r.quantity+' × '+r.piece+' · '+r.size),desc,el('p',r.email+(r.phone?' · '+r.phone:'')),contact,form);
-   body.append(reply);
+       await window.odaAdmin.load();
+       reveal('sales',id);
+       say('Pedido creado. Ya puedes generar el enlace de pago.');
+     }catch{say('Pedido guardado. Actualiza el panel para verlo.')}
+   });
+   body.append(el('small',r.id),el('h3',r.quantity+' × '+r.piece+' · '+r.size),desc,el('p',r.email+(r.phone?' · '+r.phone:'')),contact,tools);
    card.append(head,body);return card;
  }
  async function loadRequests(){

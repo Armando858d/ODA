@@ -509,3 +509,18 @@ footer{background:var(--ink);color:white;padding:54px 0 35px}
 .category{font-size:14px;letter-spacing:.075em}
 @media(max-width:1060px){.nav-links a:not(.mobile-contact){font-size:16px}}
 @media(max-width:900px){.nav-links a:not(.mobile-contact){font-size:22px}}
+
+.iva-caption{font-size:13px;color:var(--muted);display:block;font-weight:600;margin-top:4px}
+.tax-summary{font-size:14px;font-variant-numeric:tabular-nums}
+.tax-summary .summary-row{margin:5px 0;gap:8px}
+@media(prefers-reduced-motion:no-preference){
+  @keyframes ink-in{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 -10% 0 0)}}
+  @keyframes artban-rise{from{opacity:0;translate:0 14px}to{opacity:1;translate:0}}
+  @keyframes count-pop{0%,100%{scale:1}42%{scale:1.38;rotate:7deg}}
+  @keyframes artban-print{0%{opacity:0;scale:1.18;rotate:-7deg}75%{scale:.98}100%{opacity:1;scale:1;rotate:0deg}}
+  .hero h1,.page-heading,.cart-item,.summary-product,dialog[open] .dialog-head{animation:artban-rise .35s ease-out}
+  .hero .stroke{animation:ink-in .52s .23s ease-out backwards}
+  .studio-tag,.paint-title{animation:artban-print .42s cubic-bezier(.19,.75,.32,1)}
+  #cartCount.bump{animation:count-pop .42s ease-out}
+  .btn:active,.icon-button:active{scale:.96}
+}

@@ -1,3 +1,5 @@
+import {publicProducts} from './tax.mjs';
+import {convertQuote,createQuoteLink} from './quote-orders.mjs';
 import {saveImage,imageResponse} from './images.mjs';
 import {marketplaces,createRequest,requestAdmin} from './requests.mjs';
 import {listQuoteArchives,quoteArchiveResponse,runQuoteArchives} from './quote-archives.mjs';
@@ -51,7 +53,7 @@ export function validate(body,env) {
     if(!i||typeof i.id!=='string'||!Number.isInteger(i.variant)||!Number.isInteger(i.quantity))fail(400,'Producto o cantidad no válidos.');
     const p=(env.catalog||CATALOG).find(p=>p.id===i.id),v=p?.variants[i.variant],key=i.id+':'+i.variant;
     if(!v||i.quantity<1||i.quantity>20||seen.has(key))fail(400,'Revisa las cantidades y los acabados.');seen.add(key);
-    return {id:i.id,variant:i.variant,quantity:i.quantity,title:p.name+' / '+v.name,price_cents:Math.round((p.price+v.mod)*100)};
+    return {id:i.id,variant:i.variant,quantity:i.quantity,title:p.name+' / '+v.name,price_cents:Math.round((p.price+v.mod)*100),...(Number.isSafeInteger(v.base_cents)?{base_cents:v.base_cents,iva_cents:Math.round((p.price+v.mod)*100)-v.base_cents}:{})};
   }).sort((a,b)=>a.id.localeCompare(b.id)||a.variant-b.variant);
   return {items,customer:c,shipping,total:items.reduce((s,i)=>s+i.quantity*i.price_cents,shipping)};
 }
@@ -71,6 +73,8 @@ export async function checkout(body,key,env) {
   if(!config(env).enabled)fail(503,'El pago en línea está en activación.');
   if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/.test(key||''))fail(400,'Falta una referencia válida del intento.');
   let {items,customer,shipping,total}=validate(body,env);
+  if(env.requireDisplayedTotal&&body.expected_items_cents!==total-shipping)
+    fail(409,'Los precios cambiaron. Actualiza la tienda para revisar el total con IVA antes de pagar.');
   const dynamic=customer.method==='shipping'&&shippingConfigured(env);
   const fingerprint=await digest(JSON.stringify([items,customer,dynamic?body.shipping_quote_id:shipping]));
   const old=await one(env,'SELECT * FROM orders WHERE request_key=?',key);if(old)return existing(old,fingerprint,env);
@@ -227,13 +231,13 @@ export default {
       if(request.method==='OPTIONS'){if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');return new Response(null,{status:204,headers});}
       if(/^\/api\/images\/[a-f0-9]{64}$/.test(path)&&request.method==='GET')return await imageResponse(env,path.split('/').pop());
       if(path==='/api/shop'&&request.method==='GET')result=await getShop(env);
-      else if(path==='/api/content'&&request.method==='GET'){const c=await getContent(env);result={products:pricedProducts(c),collections:c.collections.filter(x=>x.active),promotions:activePromotions(c)};}
+      else if(path==='/api/content'&&request.method==='GET'){const c=await getContent(env);result={tax_rate:16,products:publicProducts(pricedProducts(c)),collections:c.collections.filter(x=>x.active),promotions:activePromotions(c)};}
       else if(path==='/api/marketplaces'&&request.method==='GET')result=await marketplaces(env);
       else if(path==='/api/config'&&request.method==='GET')result=config(env);
       else if(path==='/api/health'&&request.method==='GET'){if(!env.DB)fail(503,'Base de datos pendiente.');await one(env,'SELECT inventory_released,fulfillment_hold,ops_checked_at FROM orders LIMIT 1');await one(env,'SELECT id FROM notifications LIMIT 1');result={ok:true,version:'2026-10-26-private-payment-test',payments_enabled:config(env).enabled};}
       else if(path.startsWith('/api/')){
         limit(request,path);
-        if(['/api/checkout','/api/shipping/quotes','/api/admin/test-checkout','/api/admin/live-checkout'].includes(path))env={...env,catalog:pricedProducts(await getContent(env)).filter(p=>p.type==='fixed')};
+        if(['/api/checkout','/api/shipping/quotes','/api/admin/test-checkout','/api/admin/live-checkout'].includes(path))env={...env,catalog:publicProducts(pricedProducts(await getContent(env))).filter(p=>p.type==='fixed')};
         if(path.startsWith('/api/admin/')){
           if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');
           await authenticate(request,env);
@@ -245,7 +249,10 @@ export default {
           }
           const body=request.method==='POST'?await readBody(request,path==='/api/admin/content'?2000000:path==='/api/admin/images'?200000:16000):null;
           const match=path.match(/^\/api\/admin\/orders\/(4RT-[a-f0-9]{32})\/(rate|label|payment)$/);
-          if(path==='/api/admin/images'&&request.method==='POST')result=await saveImage(env,body?.data);
+          const customLink=path.match(/^\/api\/admin\/orders\/(4RT-[a-f0-9]{32})\/link$/);
+          if(path==='/api/admin/requests/order'&&request.method==='POST')result=await convertQuote(env,body);
+          else if(customLink&&request.method==='POST')result=await createQuoteLink(env,customLink[1],{mp,sign:hmac,config:config(env)});
+          else if(path==='/api/admin/images'&&request.method==='POST')result=await saveImage(env,body?.data);
           else if(match&&request.method==='POST'){
             const payment=await orderStatus(match[1],await hmac(env.STATUS_SIGNING_SECRET,match[1]),env);
             result=match[2]==='payment'?payment:match[2]==='rate'?await labelRate(match[1],env):await purchaseLabel(match[1],body.expected_cents,env);
@@ -270,7 +277,7 @@ export default {
           for(const i of v.items){const stock=await one(env,'SELECT stock FROM inventory WHERE product_id=? AND variant=?',i.id,i.variant);if(!stock||stock.stock<i.quantity)fail(409,'No hay suficientes unidades de '+i.title+'.');}
           result=await rates(v.items,v.customer,env);
         }else if(path==='/api/checkout'&&request.method==='POST'){
-          if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');result=await checkout(await readBody(request),request.headers.get('Idempotency-Key'),env);
+          if(!siteOrigin||origin!==siteOrigin)fail(403,'Origen no permitido.');result=await checkout(await readBody(request),request.headers.get('Idempotency-Key'),{...env,requireDisplayedTotal:true});
         }else if(path==='/api/webhooks/mercadopago'&&request.method==='POST'){
           const id=u.searchParams.get('data.id')||'';
           if(!await signatureValid(request.headers.get('x-signature')||'',request.headers.get('x-request-id'),id,env))fail(401,'Firma no válida.');

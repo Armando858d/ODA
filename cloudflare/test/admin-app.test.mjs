@@ -35,15 +35,16 @@ function setup(windows=[]){
 }
 test('notifications ignore extraneous fields, with a fixed destination per event type',async()=>{
   const {opened,notifications,emit}=setup();
-  for(const kind of ['requests','sales','test']){
+  for(const kind of ['requests','sales','test','paid']){
     await emit('push',{data:{json:()=>({kind,customer:'private-data',url:'https://example.org/'})}});
     const note=notifications.at(-1);
     assert.doesNotMatch(JSON.stringify(note),/private-data|example.org/);
     await emit('notificationclick',{notification:{...note,close(){}}});
-    assert.equal(opened.at(-1),base+'admin.html#'+(kind==='test'?'overview':kind));
+    assert.equal(opened.at(-1),base+'admin.html#'+(kind==='test'?'overview':kind==='paid'?'sales':kind));
   }
   assert.match(notifications[0].title,/cotización/);
   assert.match(notifications[1].title,/pedido/);
+  assert.match(notifications[3].title,/Pago confirmado/);
 });
 test('an open panel receives navigation without a forced reload',async()=>{
   let focused=false,message;
@@ -52,4 +53,14 @@ test('an open panel receives navigation without a forced reload',async()=>{
   assert.equal(focused,true);
   assert.equal(message.target,'sales');
   assert.equal(opened.length,0);
+});
+
+test('approved alerts show only an opaque short reference and open the corresponding order',async()=>{
+  const {notifications,emit,opened}=setup();
+  await emit('push',{data:{json:()=>({kind:'paid',reference:'ABC321',email:'private@example.org'})}});
+  const note=notifications[0];
+  assert.match(note.title,/Pago confirmado · #ABC321/);
+  assert.doesNotMatch(JSON.stringify(note),/private/);
+  await emit('notificationclick',{notification:{...note,close(){}}});
+  assert.equal(opened[0],base+'admin.html#sales/ABC321');
 });
